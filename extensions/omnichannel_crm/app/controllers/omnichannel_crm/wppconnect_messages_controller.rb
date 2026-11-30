@@ -3,6 +3,9 @@ class OmnichannelCrm::WppconnectMessagesController < OmnichannelCrm::BaileysMess
   before_action :authenticate_wppconnect!
 
   def create
+    return record_login_progress(params[:status]) if params[:event] == 'status-find'
+    # A new code means nobody scanned the previous one yet.
+    return record_login_progress('qrcode') if params[:event] == 'qrcode'
     return mark_revoked if params[:event] == 'onrevokedmessage'
     return mark_edited if params[:event] == 'onmessageedit'
     return head :accepted unless %w[onmessage onselfmessage].include?(params[:event])
@@ -14,6 +17,13 @@ class OmnichannelCrm::WppconnectMessagesController < OmnichannelCrm::BaileysMess
   end
 
   private
+
+  # Each login step after the QR code (read, logged in, syncing), so the
+  # QR window can tell the number was scanned.
+  def record_login_progress(status)
+    OmnichannelCrm::WppconnectLoginProgress.record(params[:session], status)
+    head :accepted
+  end
 
   # Deleted on WhatsApp ("apagar para todos"): the message stays in AlvoChat,
   # flagged so the panel shows that it was deleted.

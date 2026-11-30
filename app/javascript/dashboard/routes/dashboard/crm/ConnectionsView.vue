@@ -79,10 +79,12 @@ const fetchConnections = async () => {
 };
 
 // While WhatsApp waits for a scan, the QR code stays open and the status is
-// checked every few seconds until the number connects.
+// checked every few seconds until the number connects. `stage`: 'qr' (waiting
+// for the scan), 'syncing' (scanned, the phone is syncing) or 'timeout'.
 const qrSession = ref(null);
 const POLL_MS = 2000;
-const POLL_LIMIT = 60;
+// Longer than the 10 minutes the bridge gives the phone to sync.
+const POLL_LIMIT_MS = 15 * 60 * 1000;
 let pollTimer = null;
 
 const stopPolling = () => {
@@ -159,8 +161,13 @@ const closeQr = () => {
   fetchConnections();
 };
 
-const pollSession = async (connection, attempt = 0) => {
-  if (!qrSession.value || attempt > POLL_LIMIT) return;
+const pollSession = async (connection, startedAt = Date.now()) => {
+  if (!qrSession.value) return;
+  if (Date.now() - startedAt > POLL_LIMIT_MS) {
+    // Say so instead of spinning forever.
+    qrSession.value = { ...qrSession.value, qr: null, stage: 'timeout' };
+    return;
+  }
   try {
     const { data } = await crmAPI.getConnection(accountId.value, connection.id);
     if (data.status === 'connected') {
@@ -173,23 +180,32 @@ const pollSession = async (connection, attempt = 0) => {
       if (importAfter) importHistory(connection);
       return;
     }
-    if (data.qr) {
-      qrSession.value = { ...qrSession.value, qr: data.qr };
+    if (data.stage === 'syncing') {
+      // Scanned: WhatsApp is syncing the phone, the code is no longer needed.
+      qrSession.value = { ...qrSession.value, qr: null, stage: 'syncing' };
+    } else if (data.qr) {
+      qrSession.value = { ...qrSession.value, qr: data.qr, stage: 'qr' };
     } else if (data.status === 'disconnected') {
-      // The unscanned code expired and WPPConnect closed the browser: start
-      // the session again for a fresh code.
+      // The unscanned code expired, or the phone did not finish syncing, and
+      // WPPConnect closed the browser: start the session again for a fresh
+      // code (a phone that did sync logs straight in).
+      const syncFailed =
+        data.stage === 'sync_failed' || qrSession.value.stage === 'syncing';
       const restart = await crmAPI.reconnectConnection(
         accountId.value,
         connection.id
       );
-      if (restart.data.qr) {
-        qrSession.value = { ...qrSession.value, qr: restart.data.qr };
-      }
+      qrSession.value = {
+        ...qrSession.value,
+        qr: restart.data.qr || null,
+        stage: 'qr',
+        syncFailed,
+      };
     }
   } catch (_) {
     // Keep showing the last QR code; the next check may succeed.
   }
-  pollTimer = setTimeout(() => pollSession(connection, attempt + 1), POLL_MS);
+  pollTimer = setTimeout(() => pollSession(connection, startedAt), POLL_MS);
 };
 
 // Opens the QR window at once and fills it as soon as WhatsApp has a code;
@@ -818,7 +834,40 @@ onBeforeUnmount(() => {
             })
           "
         />
-        <div class="flex flex-col items-center gap-4">
+        <div
+          v-if="qrSession.stage === 'syncing'"
+          class="flex flex-col items-center gap-3 py-6 text-center"
+        >
+          <span
+            class="i-lucide-loader-circle size-8 animate-spin text-n-brand"
+          />
+          <p class="m-0 text-sm font-medium text-n-slate-12">
+            {{ $t('CRM.CONNECTIONS.QR_SYNCING') }}
+          </p>
+          <p class="m-0 text-sm text-n-slate-11">
+            {{ $t('CRM.CONNECTIONS.QR_SYNCING_HELP') }}
+          </p>
+        </div>
+        <div
+          v-else-if="qrSession.stage === 'timeout'"
+          class="flex flex-col items-center gap-3 py-6 text-center"
+        >
+          <span class="i-lucide-circle-alert size-8 text-n-amber-11" />
+          <p class="m-0 text-sm text-n-slate-11">
+            {{ $t('CRM.CONNECTIONS.QR_TIMEOUT') }}
+          </p>
+          <Button
+            :label="$t('CRM.CONNECTIONS.QR_RETRY')"
+            @click="reconnect(qrSession.connection)"
+          />
+        </div>
+        <div v-else class="flex flex-col items-center gap-4">
+          <p
+            v-if="qrSession.syncFailed"
+            class="m-0 text-sm text-center text-n-amber-11"
+          >
+            {{ $t('CRM.CONNECTIONS.QR_SYNC_FAILED') }}
+          </p>
           <img
             v-if="qrSession.qr"
             :src="qrSession.qr"

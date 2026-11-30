@@ -36,7 +36,9 @@ class OmnichannelCrm::ConnectionsService
     raise 'Este número não tem sessão do WhatsApp registrada. Conecte-o novamente pela caixa de entrada.' if session_id.blank?
 
     case provider(inbox)
-    when 'wppconnect' then OmnichannelCrm::WppconnectBridgeClient.new.create_session(session_id)
+    when 'wppconnect'
+      OmnichannelCrm::WppconnectLoginProgress.clear(session_id)
+      OmnichannelCrm::WppconnectBridgeClient.new.create_session(session_id)
     when 'baileys' then OmnichannelCrm::BaileysBridgeClient.new.create_session(session_id)
     end
     session_state(inbox)
@@ -51,7 +53,11 @@ class OmnichannelCrm::ConnectionsService
               end
     qr = session['qrcode'].presence || session['qr'].presence
     qr = "data:image/png;base64,#{qr}" if qr && !qr.start_with?('data:')
-    { status: normalize(session['status']), qr: qr }
+    state = { status: normalize(session['status']), qr: qr }
+    return state unless provider(inbox) == 'wppconnect'
+
+    # After the scan WPPConnect still says QRCODE until the phone synced.
+    OmnichannelCrm::WppconnectLoginProgress.adjust(session_id_for(inbox), state)
   end
 
   def self.session_id_for(inbox)
