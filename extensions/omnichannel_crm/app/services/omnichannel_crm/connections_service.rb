@@ -56,6 +56,9 @@ class OmnichannelCrm::ConnectionsService
     state = { status: normalize(session['status']), qr: qr }
     return state unless provider(inbox) == 'wppconnect'
 
+    # While a session restarts WPPConnect still returns the last code, which
+    # no longer works: show the code only when it is waiting for a scan.
+    state[:qr] = nil unless state[:status] == 'needs_qr'
     # After the scan WPPConnect still says QRCODE until the phone synced.
     OmnichannelCrm::WppconnectLoginProgress.adjust(session_id_for(inbox), state)
   end
