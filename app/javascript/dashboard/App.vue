@@ -5,6 +5,8 @@ import NetworkNotification from './components/NetworkNotification.vue';
 import StatusBanner from './components/app/StatusBanner.vue';
 import PaymentPendingBanner from './components/app/PaymentPendingBanner.vue';
 import PendingEmailVerificationBanner from './components/app/PendingEmailVerificationBanner.vue';
+import MobileAppBanner from './components/app/MobileAppBanner.vue';
+import { followNotificationClicks } from './helper/pwaHelper';
 import vueActionCable from './helper/actionCable';
 import { useRouter } from 'vue-router';
 import { useStore } from 'dashboard/composables/store';
@@ -32,6 +34,7 @@ export default {
     PaymentPendingBanner,
     WootSnackbarBox,
     PendingEmailVerificationBanner,
+    MobileAppBanner,
   },
   setup() {
     const router = useRouter();
@@ -79,6 +82,7 @@ export default {
     this.initializeColorTheme();
     this.listenToThemeChanges();
     this.setLocale(PLATFORM_DEFAULT_LOCALE);
+    followNotificationClicks(this.router);
   },
   unmounted() {
     if (this.reconnectService) {
@@ -132,6 +136,7 @@ export default {
     <template v-if="currentAccountId">
       <PendingEmailVerificationBanner v-if="hideOnOnboardingView" />
       <PaymentPendingBanner v-if="hideOnOnboardingView" />
+      <MobileAppBanner v-if="hideOnOnboardingView" />
     </template>
     <router-view v-slot="{ Component }">
       <transition name="fade" mode="out-in">

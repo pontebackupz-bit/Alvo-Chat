@@ -53,6 +53,14 @@ export const sendRegistrationToServer = subscription => {
   return null;
 };
 
+// Safari (iPhone) only accepts the key as bytes, not as text.
+const urlBase64ToUint8Array = base64 => {
+  const padded = `${base64}${'='.repeat((4 - (base64.length % 4)) % 4)}`
+    .replace(/-/g, '+')
+    .replace(/_/g, '/');
+  return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
+};
+
 export const registerSubscription = (onSuccess = () => {}) => {
   if (!window.chatwootConfig.vapidPublicKey) {
     return;
@@ -61,7 +69,9 @@ export const registerSubscription = (onSuccess = () => {}) => {
     .then(serviceWorkerRegistration =>
       serviceWorkerRegistration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: window.chatwootConfig.vapidPublicKey,
+        applicationServerKey: urlBase64ToUint8Array(
+          window.chatwootConfig.vapidPublicKey
+        ),
       })
     )
     .then(sendRegistrationToServer)
@@ -83,10 +93,17 @@ export const requestPushPermissions = ({ onSuccess }) => {
   } else if (Notification.permission === 'granted') {
     registerSubscription(onSuccess);
   } else if (Notification.permission !== 'denied') {
-    Notification.requestPermission(permission => {
+    // Safari on the iPhone answers only through the promise; older browsers
+    // only through the callback.
+    let answered = false;
+    const onAnswer = permission => {
+      if (answered) return;
+      answered = true;
       if (permission === 'granted') {
         registerSubscription(onSuccess);
       }
-    });
+    };
+    const request = Notification.requestPermission(onAnswer);
+    if (request && request.then) request.then(onAnswer);
   }
 };

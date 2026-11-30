@@ -41,12 +41,14 @@ const canManageContacts = computed(() =>
 <template>
   <header class="sticky top-0 z-20 px-6">
     <div
-      class="flex items-start sm:items-center justify-between w-full py-6 gap-2 mx-auto max-w-5xl"
+      class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between w-full py-6 gap-3 sm:gap-2 mx-auto max-w-5xl"
     >
       <span class="text-xl font-medium truncate text-n-slate-12">
         {{ headerTitle }}
       </span>
-      <div class="flex items-center flex-col sm:flex-row flex-shrink-0 gap-4">
+      <div
+        class="flex flex-col sm:flex-row items-stretch sm:items-center min-w-0 sm:flex-shrink-0 gap-3 sm:gap-4"
+      >
         <div v-if="showSearch" class="flex items-center gap-2 w-full">
           <Input
             :model-value="searchValue"
@@ -66,8 +68,10 @@ const canManageContacts = computed(() =>
             </template>
           </Input>
         </div>
-        <div class="flex items-center flex-shrink-0 gap-4">
-          <div class="flex items-center gap-2">
+        <div
+          class="flex flex-wrap items-center sm:flex-shrink-0 gap-3 sm:gap-4"
+        >
+          <div class="flex flex-wrap items-center gap-2">
             <div v-if="!isLabelView && !isActiveView" class="relative">
               <Button
                 id="toggleContactsFilterButton"
@@ -141,7 +145,7 @@ const canManageContacts = computed(() =>
             </template>
             <ContactMoreActions @add="emit('add')" />
           </div>
-          <div class="w-px h-4 bg-n-strong" />
+          <div class="hidden w-px h-4 sm:block bg-n-strong" />
           <ComposeConversation>
             <template #trigger>
               <Button :label="buttonLabel" size="sm" />

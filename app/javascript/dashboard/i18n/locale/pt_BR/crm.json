@@ -745,7 +745,12 @@
       },
       "OWNER": "Responsável",
       "NO_OWNER": "Ninguém (só a equipe)",
-      "OWNER_HELP": "As conversas novas deste número são atribuídas ao responsável. Sem responsável, ficam com a equipe."
+      "OWNER_HELP": "As conversas novas deste número são atribuídas ao responsável. Sem responsável, ficam com a equipe.",
+      "QR_SYNCING": "Código lido! Sincronizando as conversas do WhatsApp…",
+      "QR_SYNCING_HELP": "Deixe o WhatsApp aberto no celular. Em números com muitas conversas isso pode levar alguns minutos; a janela fecha sozinha quando terminar.",
+      "QR_SYNC_FAILED": "O celular não terminou de sincronizar a tempo. Deixe o WhatsApp aberto no celular e escaneie o novo código.",
+      "QR_TIMEOUT": "Não recebemos a confirmação do WhatsApp. Confira em Aparelhos conectados no celular e gere um novo código.",
+      "QR_RETRY": "Gerar novo código"
     }
   },
   "ATTENDANCE": {
@@ -894,5 +899,20 @@
       "ADD_ROW": "Adicionar opção",
       "NOTE": "O WhatsApp pode não mostrar listas em alguns aparelhos para números que não são WhatsApp Business. Para perguntas simples, prefira a enquete."
     }
+  },
+  "MOBILE_APP": {
+    "INSTALL_TITLE": "Use o AlvoChat como aplicativo",
+    "INSTALL_TEXT": "Instale na tela de início para abrir em tela cheia e receber notificações das suas conversas.",
+    "INSTALL_ACTION": "Instalar",
+    "ANDROID_STEPS": "No menu do navegador (⋮), toque em “Adicionar à tela inicial” ou “Instalar app” e abra o AlvoChat pelo ícone para receber notificações.",
+    "IOS_STEPS": "No Safari, toque em {share} e depois em {add}. Abra o AlvoChat pelo ícone para receber notificações.",
+    "IOS_SHARE": "Compartilhar",
+    "IOS_ADD": "“Adicionar à Tela de Início”",
+    "PUSH_TITLE": "Ative as notificações neste celular",
+    "PUSH_TEXT": "Receba aviso de novas mensagens nas suas conversas, mesmo com o app fechado.",
+    "PUSH_ACTION": "Ativar notificações",
+    "PUSH_ENABLED": "Notificações ativadas neste celular.",
+    "PUSH_DENIED": "As notificações foram bloqueadas. Libere nas configurações do celular para receber avisos.",
+    "LATER": "Agora não"
   }
 }

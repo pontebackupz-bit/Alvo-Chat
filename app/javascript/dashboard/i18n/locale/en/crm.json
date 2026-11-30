@@ -743,7 +743,12 @@
       },
       "OWNER": "Owner",
       "NO_OWNER": "Nobody (team only)",
-      "OWNER_HELP": "New conversations from this number are assigned to the owner. Without an owner, they stay with the team."
+      "OWNER_HELP": "New conversations from this number are assigned to the owner. Without an owner, they stay with the team.",
+      "QR_SYNCING": "Code scanned! Syncing WhatsApp chats…",
+      "QR_SYNCING_HELP": "Keep WhatsApp open on the phone. Numbers with many chats can take a few minutes; this window closes by itself when done.",
+      "QR_SYNC_FAILED": "The phone did not finish syncing in time. Keep WhatsApp open on the phone and scan the new code.",
+      "QR_TIMEOUT": "WhatsApp did not confirm the connection. Check Linked devices on the phone and generate a new code.",
+      "QR_RETRY": "Generate new code"
     }
   },
   "ATTENDANCE": {
@@ -892,5 +897,20 @@
       "ADD_ROW": "Add option",
       "NOTE": "WhatsApp may not show lists on some phones for numbers that are not WhatsApp Business. For simple questions, prefer a poll."
     }
+  },
+  "MOBILE_APP": {
+    "INSTALL_TITLE": "Use AlvoChat as an app",
+    "INSTALL_TEXT": "Add it to your home screen to open it full screen and get notified about your conversations.",
+    "INSTALL_ACTION": "Install",
+    "ANDROID_STEPS": "In the browser menu (⋮), tap “Add to Home screen” or “Install app”, then open AlvoChat from the icon to get notifications.",
+    "IOS_STEPS": "In Safari, tap {share} and then {add}. Open AlvoChat from the icon to get notifications.",
+    "IOS_SHARE": "Share",
+    "IOS_ADD": "“Add to Home Screen”",
+    "PUSH_TITLE": "Turn on notifications on this phone",
+    "PUSH_TEXT": "Get notified about new messages in your conversations, even with the app closed.",
+    "PUSH_ACTION": "Turn on notifications",
+    "PUSH_ENABLED": "Notifications are on for this phone.",
+    "PUSH_DENIED": "Notifications are blocked. Allow them in the phone settings to get alerts.",
+    "LATER": "Not now"
   }
 }

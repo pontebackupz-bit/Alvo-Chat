@@ -27,7 +27,8 @@ const showHeaders = computed(
 </script>
 
 <template>
-  <div class="w-full">
+  <!-- Wide tables scroll sideways on phones instead of being cut off. -->
+  <div class="w-full overflow-x-auto">
     <table class="min-w-full table-auto divide-y divide-n-weak">
       <thead v-if="showHeaders" class="border-t border-n-weak">
         <tr>
