@@ -50,6 +50,7 @@ OmnichannelCrm::Engine.routes.draw do
     get 'contact_picture', to: 'conversation_starts#picture'
     post 'attachments/:attachment_id/transcription', to: 'audio_transcriptions#create'
     post 'conversations/:conversation_id/rich_messages', to: 'rich_messages#create'
+    post 'conversations/:conversation_id/messages/:message_id/reaction', to: 'message_reactions#create'
     resource :copilot, only: [:create], path: 'conversations/:conversation_id/copilot', controller: 'conversation_copilots'
     resources :connections, only: [:index, :show, :create, :update, :destroy] do
       post :reconnect, on: :member

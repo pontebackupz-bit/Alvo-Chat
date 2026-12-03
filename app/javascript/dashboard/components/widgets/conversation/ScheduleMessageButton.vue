@@ -11,6 +11,8 @@ import crmAPI from 'dashboard/api/crm';
 
 const props = defineProps({
   chat: { type: Object, required: true },
+  // Opened from elsewhere (the conversation card menu) through `open`.
+  hideButton: { type: Boolean, default: false },
 });
 
 const { t, locale } = useI18n();
@@ -106,10 +108,13 @@ const cancel = async item => {
     });
   }
 };
+
+defineExpose({ open });
 </script>
 
 <template>
   <Button
+    v-if="!hideButton"
     v-tooltip.bottom="$t('ATTENDANCE.SCHEDULE.TOOLTIP')"
     icon="i-lucide-calendar-clock"
     size="sm"

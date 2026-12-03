@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, computed, ref, toRefs } from 'vue';
+import { onMounted, computed, ref, toRefs, watch } from 'vue';
 import { useTimeoutFn } from '@vueuse/core';
 import { provideMessageContext } from './provider.js';
 import { useTrack } from 'dashboard/composables';
@@ -28,6 +28,7 @@ import Avatar from 'next/avatar/Avatar.vue';
 import TextBubble from './bubbles/Text/Index.vue';
 import ActivityBubble from './bubbles/Activity.vue';
 import ImageBubble from './bubbles/Image.vue';
+import StickerBubble from './bubbles/Sticker.vue';
 import FileBubble from './bubbles/File.vue';
 import AudioBubble from './bubbles/Audio.vue';
 import VideoBubble from './bubbles/Video.vue';
@@ -44,6 +45,10 @@ import FormBubble from './bubbles/Form.vue';
 import VoiceCallBubble from './bubbles/VoiceCall.vue';
 
 import MessageError from './MessageError.vue';
+import MessageHoverActions from './MessageHoverActions.vue';
+import MessageReactions from './MessageReactions.vue';
+import crmAPI from 'dashboard/api/crm';
+import { useAlert } from 'dashboard/composables';
 import ContextMenu from 'dashboard/modules/conversations/components/MessageContextMenu.vue';
 import { useBranding } from 'shared/composables/useBranding';
 
@@ -297,6 +302,16 @@ const componentToRender = computed(() => {
     if (emailInboxTypes.includes(props.messageType)) return EmailBubble;
   }
 
+  const firstAttachment = props.attachments?.[0];
+  if (
+    props.attachments?.length === 1 &&
+    firstAttachment.fileType === ATTACHMENT_TYPES.IMAGE &&
+    (props.contentType === CONTENT_TYPES.STICKER ||
+      firstAttachment.meta?.isSticker)
+  ) {
+    return StickerBubble;
+  }
+
   if (props.contentType === CONTENT_TYPES.INPUT_CSAT) {
     return CSATBubble;
   }
@@ -372,6 +387,7 @@ const payloadForContextMenu = computed(() => {
     content_attributes: props.contentAttributes,
     content: props.content,
     conversation_id: props.conversationId,
+    attachments: props.attachments,
   };
 });
 
@@ -386,6 +402,7 @@ const contextMenuEnabledOptions = computed(() => {
 
   return {
     copy: hasText,
+    download: hasAttachments,
     delete:
       (hasText || hasAttachments) &&
       !isFailedOrProcessing &&
@@ -441,6 +458,53 @@ function openContextMenu(e) {
     y: e.pageY || e.clientY,
   };
   showContextMenu.value = true;
+}
+
+// Reactions and the hover actions (arrow + smiley) beside the bubble.
+const accountId = useMapGetter('getCurrentAccountId');
+const hoverActionsOpen = ref(false);
+const reactions = ref(null);
+const shownReactions = computed(
+  () => reactions.value ?? props.contentAttributes?.reactions ?? []
+);
+const canReact = computed(
+  () =>
+    !props.private &&
+    !!props.sourceId &&
+    inbox.value?.additional_attributes?.provider === 'wppconnect' &&
+    props.status !== MESSAGE_STATUS.FAILED
+);
+// A newer copy arriving by websocket replaces the one from the reaction request.
+watch(
+  () => props.contentAttributes?.reactions,
+  () => {
+    reactions.value = null;
+  }
+);
+const showHoverActions = computed(
+  () => shouldShowContextMenu.value && isBubble.value && !isMessageDeleted.value
+);
+
+function openMenuFromButton(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  contextMenuPosition.value = { x: rect.left, y: rect.bottom + 4 };
+  showContextMenu.value = true;
+}
+
+async function react(emoji) {
+  try {
+    const { data } = await crmAPI.reactToMessage(
+      accountId.value,
+      props.conversationId,
+      props.id,
+      emoji
+    );
+    reactions.value = data.reactions;
+  } catch (error) {
+    useAlert(
+      error?.response?.data?.error || t('CONVERSATION.MESSAGE_ACTIONS.ERROR')
+    );
+  }
 }
 
 function closeContextMenu() {
@@ -572,14 +636,40 @@ provideMessageContext({
         <Avatar v-bind="avatarInfo" :size="24" />
       </div>
       <div
-        class="[grid-area:bubble] flex min-w-0"
+        class="[grid-area:bubble] flex min-w-0 group/bubble gap-1.5"
         :class="{
           'ltr:ml-8 rtl:mr-8 justify-end': orientation === ORIENTATION.RIGHT,
           'ltr:mr-8 rtl:ml-8': orientation === ORIENTATION.LEFT,
         }"
         @contextmenu="openContextMenu($event)"
       >
-        <Component :is="componentToRender" />
+        <MessageHoverActions
+          v-if="showHoverActions"
+          :can-react="canReact"
+          :align-right="orientation === ORIENTATION.RIGHT"
+          class="transition-opacity"
+          :class="[
+            orientation === ORIENTATION.RIGHT ? 'order-first' : 'order-last',
+            hoverActionsOpen || showContextMenu
+              ? 'opacity-100'
+              : 'opacity-0 group-hover/bubble:opacity-100',
+          ]"
+          @open-menu="openMenuFromButton"
+          @open-change="hoverActionsOpen = $event"
+          @react="react"
+        />
+        <div
+          class="flex flex-col min-w-0"
+          :class="
+            orientation === ORIENTATION.RIGHT ? 'items-end' : 'items-start'
+          "
+        >
+          <Component :is="componentToRender" />
+          <MessageReactions
+            :reactions="shownReactions"
+            @toggle="canReact && react('')"
+          />
+        </div>
       </div>
       <MessageError
         v-if="contentAttributes.externalError"

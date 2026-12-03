@@ -364,6 +364,13 @@ class CrmAPI extends ApiClient {
     );
   }
 
+  reactToMessage(accountId, conversationId, messageId, emoji) {
+    return axios.post(
+      `${this.accountUrl(accountId)}/conversations/${conversationId}/messages/${messageId}/reaction`,
+      { emoji }
+    );
+  }
+
   transcribeAudio(accountId, attachmentId) {
     return axios.post(
       `${this.accountUrl(accountId)}/attachments/${attachmentId}/transcription`

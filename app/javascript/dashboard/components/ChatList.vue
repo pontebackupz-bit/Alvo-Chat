@@ -20,6 +20,7 @@ import TeleportWithDirection from 'dashboard/components-next/TeleportWithDirecti
 import ConversationResolveAttributesModal from 'dashboard/components-next/ConversationWorkflow/ConversationResolveAttributesModal.vue';
 
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { usePinnedConversations } from 'dashboard/composables/usePinnedConversations';
 import { useAlert } from 'dashboard/composables';
 import { useBulkActions } from 'dashboard/composables/chatlist/useBulkActions';
 import { useFilter } from 'shared/composables/useFilter';
@@ -66,6 +67,7 @@ const props = defineProps({
 
 const emit = defineEmits(['conversationLoad']);
 const { uiSettings } = useUISettings();
+const { withPinnedFirst } = usePinnedConversations();
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
@@ -361,7 +363,7 @@ const conversationList = computed(() => {
     localConversationList = sortByUnreadStatus(localConversationList);
   }
 
-  return localConversationList;
+  return withPinnedFirst(localConversationList);
 });
 
 const showEndOfListMessage = computed(() => {

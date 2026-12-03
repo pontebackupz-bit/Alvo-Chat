@@ -139,6 +139,14 @@
     "READ": "Read successfully",
     "DELIVERED": "Delivered successfully",
     "NO_MESSAGES": "No Messages",
+    "WAIT_BADGE": {
+      "OK": "Waiting",
+      "ATTENTION": "Attention",
+      "CRITICAL": "Critical",
+      "TOOLTIP": "How long the customer has been waiting for a reply",
+      "INACTIVE": "Inactive",
+      "INACTIVE_TOOLTIP": "The customer has not replied for over 30 minutes"
+    },
     "NO_CONTENT": "No content available",
     "HIDE_QUOTED_TEXT": "Hide Quoted Text",
     "SHOW_QUOTED_TEXT": "Show Quoted Text",

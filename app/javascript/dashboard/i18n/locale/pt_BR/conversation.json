@@ -168,6 +168,11 @@
       "CONFIRM": "Excluir"
     },
     "CARD_CONTEXT_MENU": {
+      "PIN": "Fixar atendimento",
+      "UNPIN": "Desafixar atendimento",
+      "PINNED": "Atendimento fixado",
+      "SCHEDULE": "Agendar mensagem",
+      "MORE": "Mais ações",
       "PENDING": "Deixar pendente",
       "RESOLVED": "Marcar como resolvida",
       "MARK_AS_UNREAD": "Marcar como não lida",
@@ -296,6 +301,7 @@
     },
     "CONTEXT_MENU": {
       "COPY": "Copiar",
+      "DOWNLOAD": "Baixar",
       "REPLY_TO": "Responder mensagem",
       "DELETE": "Excluir",
       "CREATE_A_CANNED_RESPONSE": "Adicionar às respostas prontas",
@@ -357,6 +363,29 @@
     },
     "START_CHAT": "Conversar",
     "START_CHAT_ERROR": "Não foi possível abrir a conversa com esse contato.",
+    "QUICK_ACTIONS": {
+      "TRANSFER": "Transferir atendimento",
+      "TRANSFER_SEARCH": "Buscar setor ou atendente",
+      "SECTORS": "Setores",
+      "AGENTS": "Atendentes",
+      "TRANSFERRED": "Transferido para {name}",
+      "SEARCH": "Buscar na conversa",
+      "SEARCH_PLACEHOLDER": "Digite para buscar nas mensagens",
+      "LOAD_OLDER": "Carregar mensagens mais antigas",
+      "NOTHING_FOUND": "Nada encontrado",
+      "FILES": "Arquivos da conversa",
+      "NO_FILES": "Nenhum arquivo nesta conversa",
+      "PRINT": "Imprimir conversa",
+      "PRINT_BLOCKED": "O navegador bloqueou a janela de impressão. Permita pop-ups para o AlvoChat.",
+      "CONTACT": "Contato"
+    },
+    "MESSAGE_ACTIONS": {
+      "MENU": "Mais opções",
+      "REACT": "Reagir",
+      "MORE_EMOJIS": "Mais emojis",
+      "ERROR": "Não foi possível enviar a reação.",
+      "STICKER": "Figurinha"
+    },
     "WHATSAPP_REVOKED": {
       "MINE": "Apagada no WhatsApp",
       "CONTACT": "O contato apagou esta mensagem no WhatsApp"

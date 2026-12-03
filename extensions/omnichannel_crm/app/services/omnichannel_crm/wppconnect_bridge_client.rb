@@ -111,6 +111,12 @@ class OmnichannelCrm::WppconnectBridgeClient
     response.fetch('response').first
   end
 
+  # An empty reaction removes the previous one.
+  def react_message(session_id, message_id, reaction)
+    ensure_connected!(session_id)
+    request(session_id, :post, "/api/#{session_id}/react-message", msgId: message_id, reaction: reaction.presence || false)
+  end
+
   # Location, contact card, poll and option list. Each returns { 'id' => ... }.
   def send_location(session_id, recipient, lat:, lng:, title: nil, address: nil, group: false)
     rich_request(session_id, 'send-location', recipient, group, lat: lat.to_s, lng: lng.to_s, title: title, address: address)

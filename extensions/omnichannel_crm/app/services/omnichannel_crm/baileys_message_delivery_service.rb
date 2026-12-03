@@ -35,9 +35,14 @@ class OmnichannelCrm::BaileysMessageDeliveryService
     {}
   end
 
-  # Replies from an agent start with the agent's name (see AgentSignature).
+  # Replies from an agent start with the agent's name (see AgentSignature),
+  # except to robots answering with a numbered menu (see AutomatedMenuContact).
   def text
-    OmnichannelCrm::AgentSignature.apply(body, OmnichannelCrm::AgentSignature.name_for(message))
+    @text ||= if OmnichannelCrm::AutomatedMenuContact.unsigned?(message, body)
+                body
+              else
+                OmnichannelCrm::AgentSignature.apply(body, OmnichannelCrm::AgentSignature.name_for(message))
+              end
   end
 
   # Voice notes have no caption on WhatsApp, so they go without the name.

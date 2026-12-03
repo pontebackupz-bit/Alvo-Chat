@@ -8,6 +8,7 @@ class OmnichannelCrm::WppconnectMessagesController < OmnichannelCrm::BaileysMess
     return record_login_progress('qrcode') if params[:event] == 'qrcode'
     return mark_revoked if params[:event] == 'onrevokedmessage'
     return mark_edited if params[:event] == 'onmessageedit'
+    return record_reaction if params[:event] == 'onreactionmessage'
     return head :accepted unless %w[onmessage onselfmessage].include?(params[:event])
     return head :accepted if phone_number.blank? && !group?
     return ignore_unavailable_media if media? && media_data.blank?
@@ -42,6 +43,26 @@ class OmnichannelCrm::WppconnectMessagesController < OmnichannelCrm::BaileysMess
     message = ids.lazy.filter_map { |id| inbox.messages.find_by(source_id: id.to_s) }.first
     OmnichannelCrm::WhatsappEdit.mark(message, edited[:body].presence || edited[:caption]) if message
     head :ok
+  end
+
+  # Emoji reaction on WhatsApp, by the contact or from the connected phone.
+  def record_reaction
+    message = inbox.messages.find_by(source_id: serialized_id(params[:msgId]).to_s)
+    return head :ok unless message
+
+    own = ActiveModel::Type::Boolean.new.cast(params[:id].is_a?(ActionController::Parameters) ? params[:id][:fromMe] : nil)
+    OmnichannelCrm::WhatsappReactions.record(
+      message,
+      key: own ? OmnichannelCrm::WhatsappReactions::OWN_KEY : serialized_id(params[:sender]).to_s,
+      emoji: params[:reactionText],
+      name: own ? inbox.name : message.conversation.contact&.name,
+      from: own ? 'agent' : 'contact'
+    )
+    head :ok
+  end
+
+  def serialized_id(value)
+    value.is_a?(ActionController::Parameters) ? value[:_serialized] : value
   end
 
   def authenticate_wppconnect!

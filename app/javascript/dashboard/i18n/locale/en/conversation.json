@@ -180,6 +180,11 @@
       "CONFIRM": "Delete"
     },
     "CARD_CONTEXT_MENU": {
+      "PIN": "Pin conversation",
+      "UNPIN": "Unpin conversation",
+      "PINNED": "Pinned conversation",
+      "SCHEDULE": "Schedule message",
+      "MORE": "More actions",
       "PENDING": "Mark as pending",
       "RESOLVED": "Mark as resolved",
       "MARK_AS_UNREAD": "Mark as unread",
@@ -310,6 +315,7 @@
     },
     "CONTEXT_MENU": {
       "COPY": "Copy",
+      "DOWNLOAD": "Download",
       "REPLY_TO": "Reply to this message",
       "DELETE": "Delete",
       "CREATE_A_CANNED_RESPONSE": "Add to canned responses",
@@ -371,6 +377,29 @@
     },
     "START_CHAT": "Chat",
     "START_CHAT_ERROR": "Could not open a conversation with this contact.",
+    "QUICK_ACTIONS": {
+      "TRANSFER": "Transfer conversation",
+      "TRANSFER_SEARCH": "Search team or agent",
+      "SECTORS": "Teams",
+      "AGENTS": "Agents",
+      "TRANSFERRED": "Transferred to {name}",
+      "SEARCH": "Search in conversation",
+      "SEARCH_PLACEHOLDER": "Type to search the messages",
+      "LOAD_OLDER": "Load older messages",
+      "NOTHING_FOUND": "Nothing found",
+      "FILES": "Conversation files",
+      "NO_FILES": "No files in this conversation",
+      "PRINT": "Print conversation",
+      "PRINT_BLOCKED": "The browser blocked the print window. Allow pop-ups for AlvoChat.",
+      "CONTACT": "Contact"
+    },
+    "MESSAGE_ACTIONS": {
+      "MENU": "More options",
+      "REACT": "React",
+      "MORE_EMOJIS": "More emojis",
+      "ERROR": "Could not send the reaction.",
+      "STICKER": "Sticker"
+    },
     "WHATSAPP_REVOKED": {
       "MINE": "Deleted on WhatsApp",
       "CONTACT": "The contact deleted this message on WhatsApp"

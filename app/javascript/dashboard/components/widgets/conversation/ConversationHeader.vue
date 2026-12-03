@@ -12,6 +12,7 @@ import ConversationCallButton from './ConversationCallButton.vue';
 import WhatsappHistoryButton from './WhatsappHistoryButton.vue';
 import ScheduleMessageButton from './ScheduleMessageButton.vue';
 import AskCopilotButton from './AskCopilotButton.vue';
+import ConversationQuickActions from './ConversationQuickActions.vue';
 import wootConstants from 'dashboard/constants/globals';
 import { conversationListPageURL } from 'dashboard/helper/URLHelper';
 import { snoozedReopenTime } from 'dashboard/helper/snoozeHelpers';
@@ -190,6 +191,7 @@ const copyConversationId = async () => {
         :parent-width="width"
         class="hidden md:flex"
       />
+      <ConversationQuickActions :chat="currentChat" :inbox="inbox" />
       <WhatsappHistoryButton :inbox="inbox" :chat="currentChat" />
       <ScheduleMessageButton :chat="currentChat" />
       <AskCopilotButton :chat="currentChat" :inbox="inbox" />

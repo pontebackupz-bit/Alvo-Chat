@@ -7,6 +7,7 @@ import MessagePreview from './MessagePreview.vue';
 import InboxName from '../InboxName.vue';
 import TimeAgo from 'dashboard/components/ui/TimeAgo.vue';
 import CardLabels from './conversationCardComponents/CardLabels.vue';
+import CardWaitBadges from './conversationCardComponents/CardWaitBadges.vue';
 import CardPriorityIcon from 'dashboard/components-next/Conversation/ConversationCard/CardPriorityIcon.vue';
 import UnreadBadge from 'dashboard/components-next/Conversation/ConversationCard/UnreadBadge.vue';
 import SLACardLabel from './components/SLACardLabel.vue';
@@ -24,6 +25,7 @@ const props = defineProps({
   showInboxName: { type: Boolean, default: false },
   hideThumbnail: { type: Boolean, default: false },
   compact: { type: Boolean, default: false },
+  isPinned: { type: Boolean, default: false },
 });
 
 const emit = defineEmits([
@@ -184,6 +186,12 @@ watch(
         class="conversation--user text-sm my-0 mx-2 capitalize pt-0.5 text-ellipsis overflow-hidden whitespace-nowrap flex-1 min-w-0 ltr:pr-16 rtl:pl-16 text-n-slate-12"
         :class="hasUnread ? 'font-semibold' : 'font-medium'"
       >
+        <Icon
+          v-if="isPinned"
+          v-tooltip.top="$t('CONVERSATION.CARD_CONTEXT_MENU.PINNED')"
+          icon="i-lucide-pin"
+          class="inline-block size-3 -mt-0.5 mr-1 align-middle text-n-brand"
+        />
         {{ currentContact.name }}
       </h4>
       <VoiceCallStatus
@@ -231,7 +239,20 @@ watch(
           :count="unreadCount"
           class="ltr:ml-auto rtl:mr-auto mt-1"
         />
+        <button
+          v-tooltip.top="$t('CONVERSATION.CARD_CONTEXT_MENU.MORE')"
+          type="button"
+          class="ltr:ml-auto rtl:mr-auto mt-1 flex items-center justify-center size-6 rounded-md text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-2 opacity-0 group-hover:opacity-100 focus:opacity-100"
+          @click.stop="$emit('contextmenu', $event)"
+        >
+          <Icon icon="i-lucide-ellipsis" class="size-4" />
+        </button>
       </div>
+      <CardWaitBadges
+        :chat="chat"
+        :last-message="lastMessageInChat"
+        class="mt-1 mx-2"
+      />
       <CardLabels
         v-if="showLabelsSection"
         :conversation-labels="chat.labels"

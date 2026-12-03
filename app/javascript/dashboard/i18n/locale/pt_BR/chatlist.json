@@ -139,6 +139,14 @@
     "READ": "Lido com sucesso",
     "DELIVERED": "Entregue com sucesso",
     "NO_MESSAGES": "Nova Mensagem",
+    "WAIT_BADGE": {
+      "OK": "Aguardando",
+      "ATTENTION": "Atenção",
+      "CRITICAL": "Crítico",
+      "TOOLTIP": "Tempo que o cliente está esperando resposta",
+      "INACTIVE": "Inatividade",
+      "INACTIVE_TOOLTIP": "O cliente não responde há mais de 30 minutos"
+    },
     "NO_CONTENT": "Nenhum conteúdo disponível",
     "HIDE_QUOTED_TEXT": "Ocultar Texto Citado",
     "SHOW_QUOTED_TEXT": "Mostrar Texto Citado",

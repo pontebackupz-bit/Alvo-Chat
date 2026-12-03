@@ -62,6 +62,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    isPinned: {
+      type: Boolean,
+      default: false,
+    },
     conversationUrl: {
       type: String,
       default: '',
@@ -82,6 +86,8 @@ export default {
     'removeLabel',
     'deleteConversation',
     'close',
+    'togglePin',
+    'schedule',
   ],
   setup() {
     const { isAdmin } = useAdmin();
@@ -309,6 +315,26 @@ export default {
         :option="readOption"
         variant="icon"
         @click.stop="$emit('markAsRead')"
+      />
+      <MenuItem
+        v-if="!allowedOptions.length"
+        :option="{
+          icon: isPinned ? 'i-lucide-pin-off' : 'i-lucide-pin',
+          label: isPinned
+            ? $t('CONVERSATION.CARD_CONTEXT_MENU.UNPIN')
+            : $t('CONVERSATION.CARD_CONTEXT_MENU.PIN'),
+        }"
+        variant="icon"
+        @click.stop="$emit('togglePin')"
+      />
+      <MenuItem
+        v-if="!allowedOptions.length"
+        :option="{
+          icon: 'i-lucide-calendar-clock',
+          label: $t('CONVERSATION.CARD_CONTEXT_MENU.SCHEDULE'),
+        }"
+        variant="icon"
+        @click.stop="$emit('schedule')"
       />
       <hr class="m-1 rounded border-b border-n-weak dark:border-n-weak" />
     </template>

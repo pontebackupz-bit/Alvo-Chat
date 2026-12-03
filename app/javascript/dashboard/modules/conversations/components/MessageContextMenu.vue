@@ -14,6 +14,7 @@ import {
 } from '../../../helper/AnalyticsHelper/events';
 import MenuItem from '../../../components/widgets/conversation/contextMenu/menuItem.vue';
 import { useTrack } from 'dashboard/composables';
+import { downloadFile } from '@chatwoot/utils';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import ReportCaptainMessageDialog from './ReportCaptainMessageDialog.vue';
 
@@ -140,6 +141,23 @@ export default {
       this.$emit('replyTo', this.message);
       this.handleClose();
     },
+    async handleDownload() {
+      this.handleClose();
+      const files = this.message.attachments || [];
+      try {
+        await Promise.all(
+          files.map(file =>
+            downloadFile({
+              url: file.dataUrl ?? file.data_url,
+              type: file.fileType ?? file.file_type,
+              extension: file.extension,
+            })
+          )
+        );
+      } catch (error) {
+        useAlert(this.$t('GALLERY_VIEW.ERROR_DOWNLOADING'));
+      }
+    },
     openDeleteModal() {
       this.handleClose();
       this.showDeleteModal = true;
@@ -225,6 +243,15 @@ export default {
           }"
           variant="icon"
           @click.stop="handleCopy"
+        />
+        <MenuItem
+          v-if="enabledOptions['download']"
+          :option="{
+            icon: 'arrow-download',
+            label: $t('CONVERSATION.CONTEXT_MENU.DOWNLOAD'),
+          }"
+          variant="icon"
+          @click.stop="handleDownload"
         />
         <MenuItem
           v-if="enabledOptions['translate']"
