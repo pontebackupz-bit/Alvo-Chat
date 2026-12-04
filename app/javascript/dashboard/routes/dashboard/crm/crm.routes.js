@@ -10,6 +10,7 @@ import WorkflowsView from './WorkflowsView.vue';
 import ConnectionsView from './ConnectionsView.vue';
 import HistoryView from './HistoryView.vue';
 import ScheduledMessagesView from './ScheduledMessagesView.vue';
+import AnalyticsView from './analytics/AnalyticsView.vue';
 import { frontendURL } from '../../../helper/URLHelper';
 
 export const routes = [
@@ -79,6 +80,12 @@ export const routes = [
         name: 'crm_dashboard',
         component: DashboardView,
         meta: { permissions: ['administrator', 'agent', 'custom_role'] },
+      },
+      {
+        path: 'analytics',
+        name: 'crm_analytics',
+        component: AnalyticsView,
+        meta: { permissions: ['administrator'] },
       },
       {
         path: 'audit-logs',

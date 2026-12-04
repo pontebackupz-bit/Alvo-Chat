@@ -10,6 +10,8 @@ import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
+import crmAPI from 'dashboard/api/crm';
+import { buildConversationPrint } from 'dashboard/helper/conversationPrint';
 
 const props = defineProps({
   chat: { type: Object, required: true },
@@ -145,20 +147,6 @@ const fileName = file =>
   decodeURIComponent((file.data_url || '').split('/').pop().split('?')[0]) ||
   file.file_type;
 
-// --- Print ------------------------------------------------------------
-const escapeHtml = text =>
-  String(text ?? '').replace(
-    /[&<>"']/g,
-    char =>
-      ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;',
-      })[char]
-  );
-
 const senderName = message => {
   if (message.message_type === 0)
     return (
@@ -172,41 +160,82 @@ const senderName = message => {
   );
 };
 
-const printConversation = () => {
-  const rows = (props.chat.messages || [])
-    .filter(
-      message => [0, 1].includes(message.message_type) && !message.private
-    )
-    .map(message => {
-      const files = (message.attachments || [])
-        .map(file => `<div class="file">📎 ${escapeHtml(fileName(file))}</div>`)
-        .join('');
-      return `<div class="msg ${message.message_type === 1 ? 'out' : 'in'}">
-        <div class="meta"><b>${escapeHtml(senderName(message))}</b> · ${escapeHtml(formatDate(message.created_at))}</div>
-        <div class="text">${escapeHtml(message.content || '')}</div>${files}
-      </div>`;
-    })
-    .join('');
-  const title = `${escapeHtml(props.chat.meta?.sender?.name || '')} · #${props.chat.id}`;
-  const page = window.open('', '_blank', 'width=900,height=700');
+// --- Print ------------------------------------------------------------
+// Loads the whole conversation (the panel only has the latest messages),
+// then opens the printable page.
+const MAX_HISTORY_PAGES = 40;
+const isPrinting = ref(false);
+
+const loadWholeConversation = async () => {
+  for (let page = 0; page < MAX_HISTORY_PAGES; page += 1) {
+    const chat = store.getters.getConversationById(props.chat.id) || props.chat;
+    const first = chat.messages?.[0];
+    if (chat.allMessagesLoaded || !first) return;
+    // eslint-disable-next-line no-await-in-loop
+    await store.dispatch('fetchPreviousMessages', {
+      conversationId: props.chat.id,
+      before: first.id,
+    });
+  }
+};
+
+const printConversation = async () => {
+  // Opened before the requests so the browser does not block it as a pop-up.
+  const page = window.open('', '_blank', 'width=960,height=760');
   if (!page) {
     useAlert(t('CONVERSATION.QUICK_ACTIONS.PRINT_BLOCKED'));
     return;
   }
-  page.document
-    .write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
-    <style>
-      body{font:14px/1.5 system-ui,sans-serif;color:#111;margin:24px}
-      h1{font-size:18px;margin:0 0 4px} .sub{color:#666;margin-bottom:16px}
-      .msg{border-left:3px solid #ccc;padding:6px 10px;margin:8px 0;break-inside:avoid}
-      .msg.out{border-color:#16a34a;background:#f0fdf4} .meta{color:#555;font-size:12px}
-      .text{white-space:pre-wrap} .file{color:#555;font-size:12px}
-    </style></head><body>
-    <h1>${title}</h1><div class="sub">${escapeHtml(props.inbox.name || '')}</div>${rows}
-    </body></html>`);
-  page.document.close();
-  page.focus();
-  page.print();
+  page.document.write(
+    `<p style="font:14px system-ui;padding:24px">${t('CONVERSATION.PRINT.LOADING')}</p>`
+  );
+  isPrinting.value = true;
+  try {
+    const accountId = store.getters.getCurrentAccountId;
+    const [{ data: summary }] = await Promise.all([
+      crmAPI.getConversationSummary(accountId, props.chat.id),
+      loadWholeConversation(),
+    ]);
+    const chat = store.getters.getConversationById(props.chat.id) || props.chat;
+    const config = store.getters['globalConfig/get'];
+    const html = buildConversationPrint({
+      chat,
+      inbox: props.inbox,
+      summary,
+      agentName: store.getters.getCurrentUser?.name || '',
+      brand: { name: config.installationName, logo: config.logoThumbnail },
+      locale: locale.value,
+      origin: window.location.origin,
+      labels: {
+        protocol: t('CONVERSATION.PRINT.PROTOCOL'),
+        organization: t('CONVERSATION.PRINT.ORGANIZATION'),
+        channel: t('CONVERSATION.PRINT.CHANNEL'),
+        team: t('CONVERSATION.PRINT.TEAM'),
+        flow: t('CONVERSATION.PRINT.FLOW'),
+        assignee: t('CONVERSATION.PRINT.ASSIGNEE'),
+        bot: t('CONVERSATION.PRINT.BOT'),
+        phone: t('CONVERSATION.PRINT.PHONE'),
+        note: t('CONVERSATION.PRINT.NOTE'),
+        poll: t('CONVERSATION.POLL.LABEL'),
+        list: t('CONVERSATION.OPTION_LIST.LABEL'),
+        forwarded: t('CONVERSATION.FORWARD.LABEL'),
+        attachment: t('CONVERSATION.PRINT.ATTACHMENT'),
+        deleted: t('CONVERSATION.PRINT.DELETED'),
+        timeZone: t('CONVERSATION.PRINT.TIME_ZONE'),
+        empty: t('CONVERSATION.PRINT.EMPTY'),
+        fileName: t('CONVERSATION.PRINT.FILE_NAME'),
+      },
+    });
+    page.document.open();
+    page.document.write(html);
+    page.document.close();
+    page.focus();
+  } catch (error) {
+    page.close();
+    useAlert(t('CONVERSATION.PRINT.ERROR'));
+  } finally {
+    isPrinting.value = false;
+  }
 };
 </script>
 
@@ -239,6 +268,7 @@ const printConversation = () => {
     <Button
       v-tooltip.bottom="$t('CONVERSATION.QUICK_ACTIONS.PRINT')"
       icon="i-lucide-printer"
+      :is-loading="isPrinting"
       size="sm"
       variant="ghost"
       color="slate"

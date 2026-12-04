@@ -41,19 +41,19 @@ const react = emoji => {
     <button
       v-tooltip.top="$t('CONVERSATION.MESSAGE_ACTIONS.MENU')"
       type="button"
-      class="flex items-center justify-center size-5 rounded-full text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-2"
+      class="flex items-center justify-center p-0 size-5 rounded-full text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-2"
       @click.stop="emit('openMenu', $event)"
     >
-      <Icon icon="i-lucide-chevron-down" class="size-4" />
+      <Icon icon="i-lucide-chevron-down" class="size-4 shrink-0" />
     </button>
     <button
       v-if="props.canReact"
       v-tooltip.top="$t('CONVERSATION.MESSAGE_ACTIONS.REACT')"
       type="button"
-      class="flex items-center justify-center size-5 rounded-full text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-2"
+      class="flex items-center justify-center p-0 size-5 rounded-full text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-2"
       @click.stop="setOpen(!showReactions)"
     >
-      <Icon icon="i-lucide-smile-plus" class="size-4" />
+      <Icon icon="i-lucide-smile-plus" class="size-4 shrink-0" />
     </button>
     <div
       v-if="showReactions"

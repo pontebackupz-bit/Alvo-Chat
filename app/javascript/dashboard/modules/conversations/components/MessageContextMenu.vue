@@ -48,7 +48,7 @@ export default {
       default: false,
     },
   },
-  emits: ['open', 'close', 'replyTo'],
+  emits: ['open', 'close', 'replyTo', 'forward'],
   setup() {
     const { getPlainText } = useMessageFormatter();
 
@@ -135,6 +135,10 @@ export default {
       } catch (error) {
         useAlert(parseAPIErrorResponse(error));
       }
+      this.handleClose();
+    },
+    handleForward() {
+      this.$emit('forward', this.message);
       this.handleClose();
     },
     handleReplyTo() {
@@ -234,6 +238,15 @@ export default {
           }"
           variant="icon"
           @click.stop="handleReplyTo"
+        />
+        <MenuItem
+          v-if="enabledOptions['forward']"
+          :option="{
+            icon: 'i-lucide-forward',
+            label: $t('CONVERSATION.CONTEXT_MENU.FORWARD'),
+          }"
+          variant="icon"
+          @click.stop="handleForward"
         />
         <MenuItem
           v-if="enabledOptions['copy']"

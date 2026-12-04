@@ -242,10 +242,10 @@ watch(
         <button
           v-tooltip.top="$t('CONVERSATION.CARD_CONTEXT_MENU.MORE')"
           type="button"
-          class="ltr:ml-auto rtl:mr-auto mt-1 flex items-center justify-center size-6 rounded-md text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-2 opacity-0 group-hover:opacity-100 focus:opacity-100"
+          class="ltr:ml-auto rtl:mr-auto mt-1 flex items-center justify-center p-0 size-6 rounded-md text-n-slate-11 hover:text-n-slate-12 hover:bg-n-alpha-2 opacity-0 group-hover:opacity-100 focus:opacity-100"
           @click.stop="$emit('contextmenu', $event)"
         >
-          <Icon icon="i-lucide-ellipsis" class="size-4" />
+          <Icon icon="i-lucide-ellipsis" class="size-4 shrink-0" />
         </button>
       </div>
       <CardWaitBadges

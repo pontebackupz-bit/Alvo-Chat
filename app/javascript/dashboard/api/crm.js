@@ -371,6 +371,25 @@ class CrmAPI extends ApiClient {
     );
   }
 
+  getAnalytics(accountId, section, params) {
+    return axios.get(`${this.accountUrl(accountId)}/analytics/${section}`, {
+      params,
+    });
+  }
+
+  getConversationSummary(accountId, conversationId) {
+    return axios.get(
+      `${this.accountUrl(accountId)}/conversations/${conversationId}/summary`
+    );
+  }
+
+  forwardMessage(accountId, conversationId, messageId, conversationIds) {
+    return axios.post(
+      `${this.accountUrl(accountId)}/conversations/${conversationId}/messages/${messageId}/forward`,
+      { conversation_ids: conversationIds }
+    );
+  }
+
   transcribeAudio(accountId, attachmentId) {
     return axios.post(
       `${this.accountUrl(accountId)}/attachments/${attachmentId}/transcription`

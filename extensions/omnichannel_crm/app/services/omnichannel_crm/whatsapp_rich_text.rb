@@ -12,7 +12,13 @@ module OmnichannelCrm::WhatsappRichText
     list = message['list'].respond_to?(:[]) && !message['list'].is_a?(String) ? message['list'] : {}
     text = [list['title'], list['description']].filter_map { |part| part.to_s.strip.presence }.join("\n")
     button = list['buttonText'].to_s.strip.presence
-    ["📋 #{text.presence || 'Lista de opções'}", button && "[#{button}]"].compact.join("\n")
+    (["📋 #{text.presence || 'Lista de opções'}"] + list_rows(list).map { |row| "▫️ #{row}" } + [button && "[#{button}]"]).compact.join("\n")
+  end
+
+  # Option titles of every section, so the agent sees what the contact can pick.
+  def list_rows(list)
+    Array(list['sections']).flat_map { |section| section.respond_to?(:[]) ? Array(section['rows']) : [] }
+                           .filter_map { |row| row.respond_to?(:[]) && !row.is_a?(String) ? row['title'].to_s.strip.presence : nil }
   end
 
   def build_location(message, data)

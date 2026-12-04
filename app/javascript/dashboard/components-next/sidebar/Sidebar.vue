@@ -744,6 +744,17 @@ const menuItems = computed(() => {
       to: accountScopedRoute('crm_dashboard'),
       activeOn: ['crm_dashboard'],
     },
+    ...(isAdmin.value
+      ? [
+          {
+            name: 'CRM Analytics',
+            label: t('CRM.NAV.ANALYTICS'),
+            icon: 'i-lucide-chart-pie',
+            to: accountScopedRoute('crm_analytics'),
+            activeOn: ['crm_analytics'],
+          },
+        ]
+      : []),
     {
       name: 'Reports',
       label: t('SIDEBAR.REPORTS'),

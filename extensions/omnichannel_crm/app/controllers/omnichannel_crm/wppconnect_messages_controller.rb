@@ -124,12 +124,18 @@ class OmnichannelCrm::WppconnectMessagesController < OmnichannelCrm::BaileysMess
 
   def message_attributes
     attributes = super
+    attributes = attributes.merge(content_attributes: attributes[:content_attributes].merge(forwarded: true)) if forwarded?
     return attributes unless group? && !from_me?
 
     attributes.merge(
       content: OmnichannelCrm::WhatsappGroup.with_author(attributes[:content], group_author),
       content_attributes: attributes[:content_attributes].merge(group_author: { name: group_author, id: params[:author].to_s })
     )
+  end
+
+  # Shown as "Encaminhada" above the bubble, as on the phone.
+  def forwarded?
+    ActiveModel::Type::Boolean.new.cast(params[:isForwarded])
   end
 
   def csat_reply?

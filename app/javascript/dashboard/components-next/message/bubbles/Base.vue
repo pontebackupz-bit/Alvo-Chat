@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 
+import Icon from 'next/icon/Icon.vue';
 import MessageMeta from '../MessageMeta.vue';
 import CaptainGenerationDetails from '../CaptainGenerationDetails.vue';
 
@@ -24,6 +25,7 @@ const {
   id,
   sender,
   senderType,
+  contentAttributes,
 } = useMessageContext();
 const { t } = useI18n();
 
@@ -126,6 +128,13 @@ const replyToPreview = computed(() => {
       },
     ]"
   >
+    <p
+      v-if="contentAttributes?.forwarded"
+      class="flex items-center gap-1 mb-1 text-xs italic opacity-70"
+    >
+      <Icon icon="i-lucide-forward" class="size-3.5 shrink-0" />
+      {{ $t('CONVERSATION.FORWARD.LABEL') }}
+    </p>
     <div
       v-if="inReplyTo"
       class="p-2 -mx-1 mb-2 rounded-lg cursor-pointer bg-n-alpha-black1"

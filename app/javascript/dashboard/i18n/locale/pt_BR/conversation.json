@@ -1,8 +1,8 @@
 {
   "CONVERSATION": {
+    "404": "Desculpe, não conseguimos encontrar a conversa. Por favor, tente novamente",
     "SELECT_A_CONVERSATION": "Por favor, selecione uma conversa no painel da esquerda",
     "CSAT_REPLY_MESSAGE": "Por favor, classifique a conversa",
-    "404": "Desculpe, não conseguimos encontrar a conversa. Por favor, tente novamente",
     "SWITCH_VIEW_LAYOUT": "Alternar o layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Mensagens",
     "UNVERIFIED_SESSION": "A identidade deste usuário não foi verificada",
@@ -332,7 +332,8 @@
           "outdated_information": "Informação desatualizada",
           "other": "Outro"
         }
-      }
+      },
+      "FORWARD": "Encaminhar"
     },
     "SIDEBAR": {
       "CONTACT": "Contatos",
@@ -397,6 +398,50 @@
     "AUDIO_TRANSCRIPTION": {
       "ACTION": "Transcrever",
       "LOADING": "Transcrevendo..."
+    },
+    "FORWARD": {
+      "TITLE": "Encaminhar mensagem",
+      "SEARCH": "Buscar conversa por nome, telefone ou protocolo",
+      "SEARCHING": "Buscando...",
+      "EMPTY": "Nenhuma conversa encontrada.",
+      "SEND": "Encaminhar ({count})",
+      "LIMIT": "Encaminhe para no máximo {count} conversas por vez.",
+      "SUCCESS": "Mensagem encaminhada para {count} conversa(s).",
+      "ERROR": "Não foi possível encaminhar a mensagem.",
+      "LABEL": "Encaminhada"
+    },
+    "LOCATION": {
+      "TITLE": "Localização",
+      "OPEN": "Abrir no mapa",
+      "DIRECTIONS": "Como chegar"
+    },
+    "POLL": {
+      "LABEL": "Enquete",
+      "HINT": "Resposta pelo WhatsApp",
+      "SINGLE": "Selecione uma opção",
+      "MULTIPLE": "Selecione uma ou mais opções"
+    },
+    "OPTION_LIST": {
+      "LABEL": "Lista de opções",
+      "SEE_OPTIONS": "Ver opções"
+    },
+    "PRINT": {
+      "LOADING": "Preparando a conversa para impressão...",
+      "ERROR": "Não foi possível preparar a impressão.",
+      "PROTOCOL": "Protocolo",
+      "ORGANIZATION": "Organização",
+      "CHANNEL": "Canal",
+      "TEAM": "Departamento",
+      "FLOW": "Fluxo",
+      "ASSIGNEE": "Atendente",
+      "BOT": "Assistente",
+      "PHONE": "Celular",
+      "NOTE": "Nota interna",
+      "ATTACHMENT": "Anexo",
+      "DELETED": "Mensagem apagada",
+      "TIME_ZONE": "Horários em",
+      "EMPTY": "Nenhuma mensagem nesta conversa.",
+      "FILE_NAME": "conversa"
     }
   },
   "EMAIL_TRANSCRIPT": {

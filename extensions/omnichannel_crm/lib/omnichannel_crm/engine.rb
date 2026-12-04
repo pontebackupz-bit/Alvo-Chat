@@ -35,6 +35,9 @@ module OmnichannelCrm
         target.prepend(mod) unless target.ancestors.include?(mod)
       end
 
+      transfers = OmnichannelCrm::ConversationTransfer::Tracking
+      Conversation.prepend(transfers) unless Conversation.ancestors.include?(transfers)
+
       # AI features on Groq when GROQ_API_KEY is set (see OmnichannelCrm::GroqLlm).
       groq = OmnichannelCrm::GroqLlm
       Llm::Config.singleton_class.prepend(groq::Config) unless Llm::Config.singleton_class <= groq::Config

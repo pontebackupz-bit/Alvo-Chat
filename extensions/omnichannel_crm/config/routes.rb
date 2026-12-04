@@ -43,6 +43,7 @@ OmnichannelCrm::Engine.routes.draw do
     resource :dashboard, only: [:show]
     get 'attendance/stats', to: 'attendance#stats'
     get 'attendance/history', to: 'attendance#history'
+    get 'analytics/:section', to: 'analytics#show'
     resources :scheduled_messages, only: [:index, :create, :destroy]
     resource :whatsapp_history, only: [:show, :create], path: 'conversations/:conversation_id/whatsapp_history',
                                 controller: 'conversation_histories'
@@ -51,6 +52,8 @@ OmnichannelCrm::Engine.routes.draw do
     post 'attachments/:attachment_id/transcription', to: 'audio_transcriptions#create'
     post 'conversations/:conversation_id/rich_messages', to: 'rich_messages#create'
     post 'conversations/:conversation_id/messages/:message_id/reaction', to: 'message_reactions#create'
+    post 'conversations/:conversation_id/messages/:message_id/forward', to: 'message_forwards#create'
+    get 'conversations/:conversation_id/summary', to: 'conversation_summaries#show'
     resource :copilot, only: [:create], path: 'conversations/:conversation_id/copilot', controller: 'conversation_copilots'
     resources :connections, only: [:index, :show, :create, :update, :destroy] do
       post :reconnect, on: :member

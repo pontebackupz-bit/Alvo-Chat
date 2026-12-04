@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, computed, ref, toRefs, watch } from 'vue';
+import { onMounted, computed, ref, toRefs, watch, nextTick } from 'vue';
 import { useTimeoutFn } from '@vueuse/core';
 import { provideMessageContext } from './provider.js';
 import { useTrack } from 'dashboard/composables';
@@ -40,6 +40,9 @@ import UnsupportedBubble from './bubbles/Unsupported.vue';
 import ContactBubble from './bubbles/Contact.vue';
 import DyteBubble from './bubbles/Dyte.vue';
 import LocationBubble from './bubbles/Location.vue';
+import PollBubble from './bubbles/Poll.vue';
+import OptionListBubble from './bubbles/OptionList.vue';
+import { parseList, parsePoll } from './bubbles/whatsappRich';
 import CSATBubble from './bubbles/CSAT.vue';
 import FormBubble from './bubbles/Form.vue';
 import VoiceCallBubble from './bubbles/VoiceCall.vue';
@@ -47,6 +50,7 @@ import VoiceCallBubble from './bubbles/VoiceCall.vue';
 import MessageError from './MessageError.vue';
 import MessageHoverActions from './MessageHoverActions.vue';
 import MessageReactions from './MessageReactions.vue';
+import ForwardMessageDialog from './ForwardMessageDialog.vue';
 import crmAPI from 'dashboard/api/crm';
 import { useAlert } from 'dashboard/composables';
 import ContextMenu from 'dashboard/modules/conversations/components/MessageContextMenu.vue';
@@ -316,6 +320,13 @@ const componentToRender = computed(() => {
     return CSATBubble;
   }
 
+  if (!props.private && props.content && !props.attachments?.length) {
+    if (parsePoll(props.content, props.contentAttributes)) return PollBubble;
+    if (parseList(props.content, props.contentAttributes)) {
+      return OptionListBubble;
+    }
+  }
+
   if (
     [CONTENT_TYPES.INPUT_SELECT, CONTENT_TYPES.FORM].includes(props.contentType)
   ) {
@@ -410,6 +421,11 @@ const contextMenuEnabledOptions = computed(() => {
     cannedResponse: isOutgoing && hasText && !isMessageDeleted.value,
     copyLink: !isFailedOrProcessing,
     translate: !isFailedOrProcessing && !isMessageDeleted.value && hasText,
+    forward:
+      !props.private &&
+      (hasText || hasAttachments) &&
+      !isFailedOrProcessing &&
+      !isMessageDeleted.value,
     replyTo:
       !props.private &&
       props.inboxSupportsReplyTo.outgoing &&
@@ -510,6 +526,21 @@ async function react(emoji) {
 function closeContextMenu() {
   showContextMenu.value = false;
   contextMenuPosition.value = { x: null, y: null };
+}
+
+// The dialog is mounted on first use only: every message has this menu.
+const forwardRequested = ref(false);
+const forwardDialog = ref(null);
+const forwardPreview = computed(() => {
+  if (props.content) return props.content.slice(0, 160);
+  const fileType = props.attachments?.[0]?.fileType;
+  return fileType ? t(`CHAT_LIST.ATTACHMENTS.${fileType}.CONTENT`) : '';
+});
+
+async function handleForward() {
+  forwardRequested.value = true;
+  await nextTick();
+  forwardDialog.value?.open();
 }
 
 function handleReplyTo() {
@@ -728,6 +759,14 @@ provideMessageContext({
         @open="openContextMenu"
         @close="closeContextMenu"
         @reply-to="handleReplyTo"
+        @forward="handleForward"
+      />
+      <ForwardMessageDialog
+        v-if="forwardRequested"
+        ref="forwardDialog"
+        :conversation-id="conversationId"
+        :message-id="id"
+        :preview="forwardPreview"
       />
     </div>
   </div>
