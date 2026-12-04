@@ -1,4 +1,16 @@
 {
+  "CANNED_PANEL": {
+    "TITLE": "Atalhos",
+    "TABS": { "ALL": "Todos os atalhos", "FAVORITES": "Meus favoritos" },
+    "FAVORITE": "Favoritar",
+    "UNFAVORITE": "Remover dos favoritos",
+    "EDIT": "Editar atalho",
+    "EMPTY": "Nenhum atalho encontrado",
+    "NO_FAVORITES": "Você ainda não favoritou nenhum atalho. Clique na estrela de um atalho para fixá-lo aqui.",
+    "NAVIGATE": "navegar",
+    "SELECT": "selecionar",
+    "CLOSE": "fechar"
+  },
   "CANNED_MGMT": {
     "HEADER": "Respostas Prontas",
     "LEARN_MORE": "Saiba mais sobre respostas prontas",

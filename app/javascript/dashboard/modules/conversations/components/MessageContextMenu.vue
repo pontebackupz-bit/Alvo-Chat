@@ -14,6 +14,7 @@ import {
 } from '../../../helper/AnalyticsHelper/events';
 import MenuItem from '../../../components/widgets/conversation/contextMenu/menuItem.vue';
 import { useTrack } from 'dashboard/composables';
+import { downloadFile } from '@chatwoot/utils';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import ReportCaptainMessageDialog from './ReportCaptainMessageDialog.vue';
 
@@ -47,7 +48,7 @@ export default {
       default: false,
     },
   },
-  emits: ['open', 'close', 'replyTo'],
+  emits: ['open', 'close', 'replyTo', 'forward'],
   setup() {
     const { getPlainText } = useMessageFormatter();
 
@@ -136,9 +137,30 @@ export default {
       }
       this.handleClose();
     },
+    handleForward() {
+      this.$emit('forward', this.message);
+      this.handleClose();
+    },
     handleReplyTo() {
       this.$emit('replyTo', this.message);
       this.handleClose();
+    },
+    async handleDownload() {
+      this.handleClose();
+      const files = this.message.attachments || [];
+      try {
+        await Promise.all(
+          files.map(file =>
+            downloadFile({
+              url: file.dataUrl ?? file.data_url,
+              type: file.fileType ?? file.file_type,
+              extension: file.extension,
+            })
+          )
+        );
+      } catch (error) {
+        useAlert(this.$t('GALLERY_VIEW.ERROR_DOWNLOADING'));
+      }
     },
     openDeleteModal() {
       this.handleClose();
@@ -218,6 +240,15 @@ export default {
           @click.stop="handleReplyTo"
         />
         <MenuItem
+          v-if="enabledOptions['forward']"
+          :option="{
+            icon: 'i-lucide-forward',
+            label: $t('CONVERSATION.CONTEXT_MENU.FORWARD'),
+          }"
+          variant="icon"
+          @click.stop="handleForward"
+        />
+        <MenuItem
           v-if="enabledOptions['copy']"
           :option="{
             icon: 'clipboard',
@@ -225,6 +256,15 @@ export default {
           }"
           variant="icon"
           @click.stop="handleCopy"
+        />
+        <MenuItem
+          v-if="enabledOptions['download']"
+          :option="{
+            icon: 'arrow-download',
+            label: $t('CONVERSATION.CONTEXT_MENU.DOWNLOAD'),
+          }"
+          variant="icon"
+          @click.stop="handleDownload"
         />
         <MenuItem
           v-if="enabledOptions['translate']"

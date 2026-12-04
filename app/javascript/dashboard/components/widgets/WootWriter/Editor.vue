@@ -886,6 +886,7 @@ useEmitter(BUS_EVENTS.INSERT_INTO_RICH_EDITOR, insertContentIntoEditor);
       v-if="shouldShowCannedResponses"
       :search-key="cannedSearchTerm"
       @replace="content => insertSpecialContent('cannedResponse', content)"
+      @close="showCannedMenu = false"
     />
     <VariableList
       v-if="shouldShowVariables"

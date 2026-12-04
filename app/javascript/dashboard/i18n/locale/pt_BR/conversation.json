@@ -1,8 +1,8 @@
 {
   "CONVERSATION": {
+    "404": "Desculpe, não conseguimos encontrar a conversa. Por favor, tente novamente",
     "SELECT_A_CONVERSATION": "Por favor, selecione uma conversa no painel da esquerda",
     "CSAT_REPLY_MESSAGE": "Por favor, classifique a conversa",
-    "404": "Desculpe, não conseguimos encontrar a conversa. Por favor, tente novamente",
     "SWITCH_VIEW_LAYOUT": "Alternar o layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Mensagens",
     "UNVERIFIED_SESSION": "A identidade deste usuário não foi verificada",
@@ -168,6 +168,11 @@
       "CONFIRM": "Excluir"
     },
     "CARD_CONTEXT_MENU": {
+      "PIN": "Fixar atendimento",
+      "UNPIN": "Desafixar atendimento",
+      "PINNED": "Atendimento fixado",
+      "SCHEDULE": "Agendar mensagem",
+      "MORE": "Mais ações",
       "PENDING": "Deixar pendente",
       "RESOLVED": "Marcar como resolvida",
       "MARK_AS_UNREAD": "Marcar como não lida",
@@ -296,6 +301,7 @@
     },
     "CONTEXT_MENU": {
       "COPY": "Copiar",
+      "DOWNLOAD": "Baixar",
       "REPLY_TO": "Responder mensagem",
       "DELETE": "Excluir",
       "CREATE_A_CANNED_RESPONSE": "Adicionar às respostas prontas",
@@ -326,7 +332,8 @@
           "outdated_information": "Informação desatualizada",
           "other": "Outro"
         }
-      }
+      },
+      "FORWARD": "Encaminhar"
     },
     "SIDEBAR": {
       "CONTACT": "Contatos",
@@ -346,6 +353,95 @@
       "UNMUTE": "Desilenciar microfone",
       "VIEW_CHAT_HISTORY": "Ver histórico da conversa",
       "GO_TO_CONVERSATION": "Ir para a conversa"
+    },
+    "WHATSAPP_HISTORY": {
+      "BUTTON": "Histórico do WhatsApp",
+      "LOADING": "Carregando histórico…",
+      "TOOLTIP": "Traz todas as mensagens deste contato que estão no WhatsApp",
+      "DONE": "{count} mensagens antigas do WhatsApp foram adicionadas. Role para cima para ver.",
+      "UP_TO_DATE": "O histórico do WhatsApp já está completo nesta conversa.",
+      "ERROR": "Não foi possível carregar o histórico do WhatsApp."
+    },
+    "START_CHAT": "Conversar",
+    "START_CHAT_ERROR": "Não foi possível abrir a conversa com esse contato.",
+    "QUICK_ACTIONS": {
+      "TRANSFER": "Transferir atendimento",
+      "TRANSFER_SEARCH": "Buscar setor ou atendente",
+      "SECTORS": "Setores",
+      "AGENTS": "Atendentes",
+      "TRANSFERRED": "Transferido para {name}",
+      "SEARCH": "Buscar na conversa",
+      "SEARCH_PLACEHOLDER": "Digite para buscar nas mensagens",
+      "LOAD_OLDER": "Carregar mensagens mais antigas",
+      "NOTHING_FOUND": "Nada encontrado",
+      "FILES": "Arquivos da conversa",
+      "NO_FILES": "Nenhum arquivo nesta conversa",
+      "PRINT": "Imprimir conversa",
+      "PRINT_BLOCKED": "O navegador bloqueou a janela de impressão. Permita pop-ups para o AlvoChat.",
+      "CONTACT": "Contato"
+    },
+    "MESSAGE_ACTIONS": {
+      "MENU": "Mais opções",
+      "REACT": "Reagir",
+      "MORE_EMOJIS": "Mais emojis",
+      "ERROR": "Não foi possível enviar a reação.",
+      "STICKER": "Figurinha"
+    },
+    "WHATSAPP_REVOKED": {
+      "MINE": "Apagada no WhatsApp",
+      "CONTACT": "O contato apagou esta mensagem no WhatsApp"
+    },
+    "WHATSAPP_EDITED": {
+      "LABEL": "Editada no WhatsApp",
+      "NEW_TEXT": "Editada no WhatsApp para:"
+    },
+    "AUDIO_TRANSCRIPTION": {
+      "ACTION": "Transcrever",
+      "LOADING": "Transcrevendo..."
+    },
+    "FORWARD": {
+      "TITLE": "Encaminhar mensagem",
+      "SEARCH": "Buscar conversa por nome, telefone ou protocolo",
+      "SEARCHING": "Buscando...",
+      "EMPTY": "Nenhuma conversa encontrada.",
+      "SEND": "Encaminhar ({count})",
+      "LIMIT": "Encaminhe para no máximo {count} conversas por vez.",
+      "SUCCESS": "Mensagem encaminhada para {count} conversa(s).",
+      "ERROR": "Não foi possível encaminhar a mensagem.",
+      "LABEL": "Encaminhada"
+    },
+    "LOCATION": {
+      "TITLE": "Localização",
+      "OPEN": "Abrir no mapa",
+      "DIRECTIONS": "Como chegar"
+    },
+    "POLL": {
+      "LABEL": "Enquete",
+      "HINT": "Resposta pelo WhatsApp",
+      "SINGLE": "Selecione uma opção",
+      "MULTIPLE": "Selecione uma ou mais opções"
+    },
+    "OPTION_LIST": {
+      "LABEL": "Lista de opções",
+      "SEE_OPTIONS": "Ver opções"
+    },
+    "PRINT": {
+      "LOADING": "Preparando a conversa para impressão...",
+      "ERROR": "Não foi possível preparar a impressão.",
+      "PROTOCOL": "Protocolo",
+      "ORGANIZATION": "Organização",
+      "CHANNEL": "Canal",
+      "TEAM": "Departamento",
+      "FLOW": "Fluxo",
+      "ASSIGNEE": "Atendente",
+      "BOT": "Assistente",
+      "PHONE": "Celular",
+      "NOTE": "Nota interna",
+      "ATTACHMENT": "Anexo",
+      "DELETED": "Mensagem apagada",
+      "TIME_ZONE": "Horários em",
+      "EMPTY": "Nenhuma mensagem nesta conversa.",
+      "FILE_NAME": "conversa"
     }
   },
   "EMAIL_TRANSCRIPT": {

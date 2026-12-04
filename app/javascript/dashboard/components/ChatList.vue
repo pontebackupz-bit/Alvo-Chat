@@ -13,12 +13,14 @@ import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import ConversationFilter from 'next/filter/ConversationFilter.vue';
 import SaveCustomView from 'next/filter/SaveCustomView.vue';
 import ChatTypeTabs from './widgets/ChatTypeTabs.vue';
+import AttendanceBar from './widgets/AttendanceBar.vue';
 import DeleteCustomViews from 'dashboard/routes/dashboard/customviews/DeleteCustomViews.vue';
 import ConversationBulkActions from './widgets/conversation/conversationBulkActions/Index.vue';
 import TeleportWithDirection from 'dashboard/components-next/TeleportWithDirection.vue';
 import ConversationResolveAttributesModal from 'dashboard/components-next/ConversationWorkflow/ConversationResolveAttributesModal.vue';
 
 import { useUISettings } from 'dashboard/composables/useUISettings';
+import { usePinnedConversations } from 'dashboard/composables/usePinnedConversations';
 import { useAlert } from 'dashboard/composables';
 import { useBulkActions } from 'dashboard/composables/chatlist/useBulkActions';
 import { useFilter } from 'shared/composables/useFilter';
@@ -65,6 +67,7 @@ const props = defineProps({
 
 const emit = defineEmits(['conversationLoad']);
 const { uiSettings } = useUISettings();
+const { withPinnedFirst } = usePinnedConversations();
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
@@ -74,6 +77,11 @@ const resolveAttributesModalRef = ref(null);
 
 const activeAssigneeTab = ref(wootConstants.ASSIGNEE_TYPE.ME);
 const activeStatus = ref(wootConstants.STATUS_TYPE.OPEN);
+// AlvoChat attendance bar: Ativos / Atrasados / Pausados and the search.
+const LATE_AFTER_MINUTES = 15;
+const attendanceView = ref('active');
+const attendanceSearch = ref('');
+const waitingOver = ref(undefined);
 const activeSortBy = ref(wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC);
 const showAdvancedFilters = ref(false);
 // chatsOnView is to store the chats that are currently visible on the screen,
@@ -256,6 +264,8 @@ const conversationFilters = computed(() => {
     labels: props.label ? [props.label] : undefined,
     teamId: props.teamId || undefined,
     conversationType: props.conversationType || undefined,
+    search: attendanceSearch.value || undefined,
+    waitingOver: waitingOver.value,
   };
 });
 
@@ -353,7 +363,7 @@ const conversationList = computed(() => {
     localConversationList = sortByUnreadStatus(localConversationList);
   }
 
-  return localConversationList;
+  return withPinnedFirst(localConversationList);
 });
 
 const showEndOfListMessage = computed(() => {
@@ -572,6 +582,25 @@ function fetchConversations() {
   store.dispatch('fetchAllConversations').then(emitConversationLoaded);
 }
 
+// The attendance views are shortcuts for a status (and, for "Atrasados",
+// how long the customer has been waiting).
+function onAttendanceViewChange(view) {
+  attendanceView.value = view;
+  activeStatus.value =
+    view === 'paused'
+      ? wootConstants.STATUS_TYPE.SNOOZED
+      : wootConstants.STATUS_TYPE.OPEN;
+  waitingOver.value = view === 'late' ? LATE_AFTER_MINUTES : undefined;
+  // eslint-disable-next-line no-use-before-define
+  resetAndFetchData();
+}
+
+function onAttendanceSearch(term) {
+  attendanceSearch.value = term;
+  // eslint-disable-next-line no-use-before-define
+  resetAndFetchData();
+}
+
 function resetAndFetchData() {
   appliedFilter.value = [];
   resetBulkActions();
@@ -617,6 +646,12 @@ function updateAssigneeTab(selectedTab) {
 function onBasicFilterChange(value, type) {
   if (type === 'status') {
     activeStatus.value = value;
+    waitingOver.value = undefined;
+    const views = {
+      [wootConstants.STATUS_TYPE.OPEN]: 'active',
+      [wootConstants.STATUS_TYPE.SNOOZED]: 'paused',
+    };
+    attendanceView.value = views[value] || '';
   } else {
     activeSortBy.value = value;
   }
@@ -925,6 +960,16 @@ watch(conversationFilters, (newVal, oldVal) => {
       :custom-views-id="foldersId"
       :open-last-item-after-delete="openLastItemAfterDeleteInFolder"
       @close="onCloseDeleteFoldersModal"
+    />
+
+    <AttendanceBar
+      v-if="!hasAppliedFiltersOrActiveFolders"
+      :view="attendanceView"
+      :search="attendanceSearch"
+      :inbox-id="conversationInbox || ''"
+      :team-id="teamId || ''"
+      @update:view="onAttendanceViewChange"
+      @update:search="onAttendanceSearch"
     />
 
     <ChatTypeTabs

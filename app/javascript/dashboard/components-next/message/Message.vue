@@ -1,11 +1,12 @@
 <script setup>
-import { onMounted, computed, ref, toRefs } from 'vue';
+import { onMounted, computed, ref, toRefs, watch, nextTick } from 'vue';
 import { useTimeoutFn } from '@vueuse/core';
 import { provideMessageContext } from './provider.js';
 import { useTrack } from 'dashboard/composables';
 import { useMapGetter } from 'dashboard/composables/store';
 import { emitter } from 'shared/helpers/mitt';
 import { useI18n } from 'vue-i18n';
+import Icon from 'next/icon/Icon.vue';
 import { useRoute } from 'vue-router';
 import { LocalStorage } from 'shared/helpers/localStorage';
 import { ACCOUNT_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
@@ -27,6 +28,7 @@ import Avatar from 'next/avatar/Avatar.vue';
 import TextBubble from './bubbles/Text/Index.vue';
 import ActivityBubble from './bubbles/Activity.vue';
 import ImageBubble from './bubbles/Image.vue';
+import StickerBubble from './bubbles/Sticker.vue';
 import FileBubble from './bubbles/File.vue';
 import AudioBubble from './bubbles/Audio.vue';
 import VideoBubble from './bubbles/Video.vue';
@@ -38,11 +40,19 @@ import UnsupportedBubble from './bubbles/Unsupported.vue';
 import ContactBubble from './bubbles/Contact.vue';
 import DyteBubble from './bubbles/Dyte.vue';
 import LocationBubble from './bubbles/Location.vue';
+import PollBubble from './bubbles/Poll.vue';
+import OptionListBubble from './bubbles/OptionList.vue';
+import { parseList, parsePoll } from './bubbles/whatsappRich';
 import CSATBubble from './bubbles/CSAT.vue';
 import FormBubble from './bubbles/Form.vue';
 import VoiceCallBubble from './bubbles/VoiceCall.vue';
 
 import MessageError from './MessageError.vue';
+import MessageHoverActions from './MessageHoverActions.vue';
+import MessageReactions from './MessageReactions.vue';
+import ForwardMessageDialog from './ForwardMessageDialog.vue';
+import crmAPI from 'dashboard/api/crm';
+import { useAlert } from 'dashboard/composables';
 import ContextMenu from 'dashboard/modules/conversations/components/MessageContextMenu.vue';
 import { useBranding } from 'shared/composables/useBranding';
 
@@ -296,8 +306,25 @@ const componentToRender = computed(() => {
     if (emailInboxTypes.includes(props.messageType)) return EmailBubble;
   }
 
+  const firstAttachment = props.attachments?.[0];
+  if (
+    props.attachments?.length === 1 &&
+    firstAttachment.fileType === ATTACHMENT_TYPES.IMAGE &&
+    (props.contentType === CONTENT_TYPES.STICKER ||
+      firstAttachment.meta?.isSticker)
+  ) {
+    return StickerBubble;
+  }
+
   if (props.contentType === CONTENT_TYPES.INPUT_CSAT) {
     return CSATBubble;
+  }
+
+  if (!props.private && props.content && !props.attachments?.length) {
+    if (parsePoll(props.content, props.contentAttributes)) return PollBubble;
+    if (parseList(props.content, props.contentAttributes)) {
+      return OptionListBubble;
+    }
   }
 
   if (
@@ -371,6 +398,7 @@ const payloadForContextMenu = computed(() => {
     content_attributes: props.contentAttributes,
     content: props.content,
     conversation_id: props.conversationId,
+    attachments: props.attachments,
   };
 });
 
@@ -385,6 +413,7 @@ const contextMenuEnabledOptions = computed(() => {
 
   return {
     copy: hasText,
+    download: hasAttachments,
     delete:
       (hasText || hasAttachments) &&
       !isFailedOrProcessing &&
@@ -392,6 +421,11 @@ const contextMenuEnabledOptions = computed(() => {
     cannedResponse: isOutgoing && hasText && !isMessageDeleted.value,
     copyLink: !isFailedOrProcessing,
     translate: !isFailedOrProcessing && !isMessageDeleted.value && hasText,
+    forward:
+      !props.private &&
+      (hasText || hasAttachments) &&
+      !isFailedOrProcessing &&
+      !isMessageDeleted.value,
     replyTo:
       !props.private &&
       props.inboxSupportsReplyTo.outgoing &&
@@ -442,9 +476,71 @@ function openContextMenu(e) {
   showContextMenu.value = true;
 }
 
+// Reactions and the hover actions (arrow + smiley) beside the bubble.
+const accountId = useMapGetter('getCurrentAccountId');
+const hoverActionsOpen = ref(false);
+const reactions = ref(null);
+const shownReactions = computed(
+  () => reactions.value ?? props.contentAttributes?.reactions ?? []
+);
+const canReact = computed(
+  () =>
+    !props.private &&
+    !!props.sourceId &&
+    inbox.value?.additional_attributes?.provider === 'wppconnect' &&
+    props.status !== MESSAGE_STATUS.FAILED
+);
+// A newer copy arriving by websocket replaces the one from the reaction request.
+watch(
+  () => props.contentAttributes?.reactions,
+  () => {
+    reactions.value = null;
+  }
+);
+const showHoverActions = computed(
+  () => shouldShowContextMenu.value && isBubble.value && !isMessageDeleted.value
+);
+
+function openMenuFromButton(e) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  contextMenuPosition.value = { x: rect.left, y: rect.bottom + 4 };
+  showContextMenu.value = true;
+}
+
+async function react(emoji) {
+  try {
+    const { data } = await crmAPI.reactToMessage(
+      accountId.value,
+      props.conversationId,
+      props.id,
+      emoji
+    );
+    reactions.value = data.reactions;
+  } catch (error) {
+    useAlert(
+      error?.response?.data?.error || t('CONVERSATION.MESSAGE_ACTIONS.ERROR')
+    );
+  }
+}
+
 function closeContextMenu() {
   showContextMenu.value = false;
   contextMenuPosition.value = { x: null, y: null };
+}
+
+// The dialog is mounted on first use only: every message has this menu.
+const forwardRequested = ref(false);
+const forwardDialog = ref(null);
+const forwardPreview = computed(() => {
+  if (props.content) return props.content.slice(0, 160);
+  const fileType = props.attachments?.[0]?.fileType;
+  return fileType ? t(`CHAT_LIST.ATTACHMENTS.${fileType}.CONTENT`) : '';
+});
+
+async function handleForward() {
+  forwardRequested.value = true;
+  await nextTick();
+  forwardDialog.value?.open();
 }
 
 function handleReplyTo() {
@@ -552,6 +648,9 @@ provideMessageContext({
         gridClass,
         {
           'gap-y-2': contentAttributes.externalError,
+          'gap-y-1':
+            contentAttributes.whatsappRevoked ||
+            contentAttributes.whatsappEdited,
           'w-full': variant === MESSAGE_VARIANTS.EMAIL,
         },
       ]"
@@ -568,14 +667,40 @@ provideMessageContext({
         <Avatar v-bind="avatarInfo" :size="24" />
       </div>
       <div
-        class="[grid-area:bubble] flex min-w-0"
+        class="[grid-area:bubble] flex min-w-0 group/bubble gap-1.5"
         :class="{
           'ltr:ml-8 rtl:mr-8 justify-end': orientation === ORIENTATION.RIGHT,
           'ltr:mr-8 rtl:ml-8': orientation === ORIENTATION.LEFT,
         }"
         @contextmenu="openContextMenu($event)"
       >
-        <Component :is="componentToRender" />
+        <MessageHoverActions
+          v-if="showHoverActions"
+          :can-react="canReact"
+          :align-right="orientation === ORIENTATION.RIGHT"
+          class="transition-opacity"
+          :class="[
+            orientation === ORIENTATION.RIGHT ? 'order-first' : 'order-last',
+            hoverActionsOpen || showContextMenu
+              ? 'opacity-100'
+              : 'opacity-0 group-hover/bubble:opacity-100',
+          ]"
+          @open-menu="openMenuFromButton"
+          @open-change="hoverActionsOpen = $event"
+          @react="react"
+        />
+        <div
+          class="flex flex-col min-w-0"
+          :class="
+            orientation === ORIENTATION.RIGHT ? 'items-end' : 'items-start'
+          "
+        >
+          <Component :is="componentToRender" />
+          <MessageReactions
+            :reactions="shownReactions"
+            @toggle="canReact && react('')"
+          />
+        </div>
       </div>
       <MessageError
         v-if="contentAttributes.externalError"
@@ -584,6 +709,44 @@ provideMessageContext({
         :error="contentAttributes.externalError"
         @retry="emit('retry')"
       />
+      <div
+        v-else-if="
+          contentAttributes.whatsappRevoked || contentAttributes.whatsappEdited
+        "
+        class="[grid-area:meta] flex flex-col gap-1 text-xs text-n-slate-11"
+        :class="orientation === ORIENTATION.RIGHT ? 'items-end' : 'items-start'"
+      >
+        <span
+          v-if="contentAttributes.whatsappEdited"
+          class="flex items-start gap-1 max-w-md"
+        >
+          <Icon icon="i-lucide-pencil" class="size-3.5 mt-px shrink-0" />
+          <span class="break-words">
+            {{
+              contentAttributes.whatsappEditedText
+                ? t('CONVERSATION.WHATSAPP_EDITED.NEW_TEXT')
+                : t('CONVERSATION.WHATSAPP_EDITED.LABEL')
+            }}
+            <span
+              v-if="contentAttributes.whatsappEditedText"
+              class="text-n-slate-12"
+            >
+              {{ contentAttributes.whatsappEditedText }}
+            </span>
+          </span>
+        </span>
+        <span
+          v-if="contentAttributes.whatsappRevoked"
+          class="flex items-center gap-1"
+        >
+          <Icon icon="i-lucide-ban" class="size-3.5" />
+          {{
+            orientation === ORIENTATION.RIGHT
+              ? t('CONVERSATION.WHATSAPP_REVOKED.MINE')
+              : t('CONVERSATION.WHATSAPP_REVOKED.CONTACT')
+          }}
+        </span>
+      </div>
     </div>
     <div v-if="shouldShowContextMenu" class="context-menu-wrap">
       <ContextMenu
@@ -596,6 +759,14 @@ provideMessageContext({
         @open="openContextMenu"
         @close="closeContextMenu"
         @reply-to="handleReplyTo"
+        @forward="handleForward"
+      />
+      <ForwardMessageDialog
+        v-if="forwardRequested"
+        ref="forwardDialog"
+        :conversation-id="conversationId"
+        :message-id="id"
+        :preview="forwardPreview"
       />
     </div>
   </div>

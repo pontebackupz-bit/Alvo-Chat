@@ -1,43 +1,68 @@
 {
+  "id": "/",
   "name": "Comercial Alvorada",
   "short_name": "Alvorada",
+  "description": "Atendimento omnichannel e gestão comercial da Alvorada.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": ["business", "productivity"],
   "icons": [{
-    "src": "\/brand-assets\/alvorada-icon-36x36.png?v=20260804",
+    "src": "\/brand-assets\/alvorada-icon-36x36.png?v=20261124",
     "sizes": "36x36",
     "type": "image\/png",
     "density": "0.75"
    },
    {
-    "src": "\/brand-assets\/alvorada-icon-48x48.png?v=20260804",
+    "src": "\/brand-assets\/alvorada-icon-48x48.png?v=20261124",
     "sizes": "48x48",
     "type": "image\/png",
     "density": "1.0"
    },
    {
-    "src": "\/brand-assets\/alvorada-icon-72x72.png?v=20260804",
+    "src": "\/brand-assets\/alvorada-icon-72x72.png?v=20261124",
     "sizes": "72x72",
     "type": "image\/png",
     "density": "1.5"
    },
    {
-    "src": "\/brand-assets\/alvorada-icon-96x96.png?v=20260804",
+    "src": "\/brand-assets\/alvorada-icon-96x96.png?v=20261124",
     "sizes": "96x96",
     "type": "image\/png",
     "density": "2.0"
    },
    {
-    "src": "\/brand-assets\/alvorada-icon-144x144.png?v=20260804",
+    "src": "\/brand-assets\/alvorada-icon-144x144.png?v=20261124",
     "sizes": "144x144",
     "type": "image\/png",
     "density": "3.0"
    },
    {
-    "src": "\/brand-assets\/alvorada-icon-192x192.png?v=20260804",
+    "src": "\/brand-assets\/alvorada-icon-192x192.png?v=20261124",
     "sizes": "192x192",
     "type": "image\/png",
-    "density": "4.0"
+    "density": "4.0",
+    "purpose": "any"
+   },
+   {
+    "src": "\/brand-assets\/alvorada-icon-512x512.png?v=20261124",
+    "sizes": "512x512",
+    "type": "image\/png",
+    "purpose": "any"
+   },
+   {
+    "src": "\/brand-assets\/alvorada-icon-maskable-192x192.png?v=20261130",
+    "sizes": "192x192",
+    "type": "image\/png",
+    "purpose": "maskable"
+   },
+   {
+    "src": "\/brand-assets\/alvorada-icon-maskable-512x512.png?v=20261130",
+    "sizes": "512x512",
+    "type": "image\/png",
+    "purpose": "maskable"
    }],
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0C3A98",
   "theme_color": "#0C3A98"

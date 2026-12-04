@@ -1,8 +1,8 @@
 {
   "CONVERSATION": {
+    "404": "Sorry, we cannot find the conversation. Please try again",
     "SELECT_A_CONVERSATION": "Please select a conversation from left pane",
     "CSAT_REPLY_MESSAGE": "Please rate the conversation",
-    "404": "Sorry, we cannot find the conversation. Please try again",
     "SWITCH_VIEW_LAYOUT": "Switch the layout",
     "DASHBOARD_APP_TAB_MESSAGES": "Messages",
     "UNVERIFIED_SESSION": "The identity of this user is not verified",
@@ -180,6 +180,11 @@
       "CONFIRM": "Delete"
     },
     "CARD_CONTEXT_MENU": {
+      "PIN": "Pin conversation",
+      "UNPIN": "Unpin conversation",
+      "PINNED": "Pinned conversation",
+      "SCHEDULE": "Schedule message",
+      "MORE": "More actions",
       "PENDING": "Mark as pending",
       "RESOLVED": "Mark as resolved",
       "MARK_AS_UNREAD": "Mark as unread",
@@ -310,6 +315,7 @@
     },
     "CONTEXT_MENU": {
       "COPY": "Copy",
+      "DOWNLOAD": "Download",
       "REPLY_TO": "Reply to this message",
       "DELETE": "Delete",
       "CREATE_A_CANNED_RESPONSE": "Add to canned responses",
@@ -340,7 +346,8 @@
           "outdated_information": "Outdated information",
           "other": "Other"
         }
-      }
+      },
+      "FORWARD": "Forward"
     },
     "SIDEBAR": {
       "CONTACT": "Contact",
@@ -360,6 +367,95 @@
       "UNMUTE": "Unmute mic",
       "VIEW_CHAT_HISTORY": "View chat history",
       "GO_TO_CONVERSATION": "Go to conversation thread"
+    },
+    "WHATSAPP_HISTORY": {
+      "BUTTON": "WhatsApp history",
+      "LOADING": "Loading history…",
+      "TOOLTIP": "Brings every message of this contact that is on WhatsApp",
+      "DONE": "{count} older WhatsApp messages were added. Scroll up to see them.",
+      "UP_TO_DATE": "The WhatsApp history is already complete in this conversation.",
+      "ERROR": "Could not load the WhatsApp history."
+    },
+    "START_CHAT": "Chat",
+    "START_CHAT_ERROR": "Could not open a conversation with this contact.",
+    "QUICK_ACTIONS": {
+      "TRANSFER": "Transfer conversation",
+      "TRANSFER_SEARCH": "Search team or agent",
+      "SECTORS": "Teams",
+      "AGENTS": "Agents",
+      "TRANSFERRED": "Transferred to {name}",
+      "SEARCH": "Search in conversation",
+      "SEARCH_PLACEHOLDER": "Type to search the messages",
+      "LOAD_OLDER": "Load older messages",
+      "NOTHING_FOUND": "Nothing found",
+      "FILES": "Conversation files",
+      "NO_FILES": "No files in this conversation",
+      "PRINT": "Print conversation",
+      "PRINT_BLOCKED": "The browser blocked the print window. Allow pop-ups for AlvoChat.",
+      "CONTACT": "Contact"
+    },
+    "MESSAGE_ACTIONS": {
+      "MENU": "More options",
+      "REACT": "React",
+      "MORE_EMOJIS": "More emojis",
+      "ERROR": "Could not send the reaction.",
+      "STICKER": "Sticker"
+    },
+    "WHATSAPP_REVOKED": {
+      "MINE": "Deleted on WhatsApp",
+      "CONTACT": "The contact deleted this message on WhatsApp"
+    },
+    "WHATSAPP_EDITED": {
+      "LABEL": "Edited on WhatsApp",
+      "NEW_TEXT": "Edited on WhatsApp to:"
+    },
+    "AUDIO_TRANSCRIPTION": {
+      "ACTION": "Transcribe",
+      "LOADING": "Transcribing..."
+    },
+    "FORWARD": {
+      "TITLE": "Forward message",
+      "SEARCH": "Search conversation by name, phone or protocol",
+      "SEARCHING": "Searching...",
+      "EMPTY": "No conversations found.",
+      "SEND": "Forward ({count})",
+      "LIMIT": "Forward to at most {count} conversations at a time.",
+      "SUCCESS": "Message forwarded to {count} conversation(s).",
+      "ERROR": "Could not forward the message.",
+      "LABEL": "Forwarded"
+    },
+    "LOCATION": {
+      "TITLE": "Location",
+      "OPEN": "Open map",
+      "DIRECTIONS": "Directions"
+    },
+    "POLL": {
+      "LABEL": "Poll",
+      "HINT": "Answered on WhatsApp",
+      "SINGLE": "Select one option",
+      "MULTIPLE": "Select one or more options"
+    },
+    "OPTION_LIST": {
+      "LABEL": "Option list",
+      "SEE_OPTIONS": "See options"
+    },
+    "PRINT": {
+      "LOADING": "Preparing the conversation for printing...",
+      "ERROR": "Could not prepare the printout.",
+      "PROTOCOL": "Protocol",
+      "ORGANIZATION": "Organization",
+      "CHANNEL": "Channel",
+      "TEAM": "Team",
+      "FLOW": "Flow",
+      "ASSIGNEE": "Agent",
+      "BOT": "Assistant",
+      "PHONE": "Phone",
+      "NOTE": "Private note",
+      "ATTACHMENT": "Attachment",
+      "DELETED": "Deleted message",
+      "TIME_ZONE": "Times in",
+      "EMPTY": "No messages in this conversation.",
+      "FILE_NAME": "conversation"
     }
   },
   "EMAIL_TRANSCRIPT": {

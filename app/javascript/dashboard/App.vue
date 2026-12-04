@@ -2,10 +2,11 @@
 import { mapGetters } from 'vuex';
 import LoadingState from './components/widgets/LoadingState.vue';
 import NetworkNotification from './components/NetworkNotification.vue';
-import UpdateBanner from './components/app/UpdateBanner.vue';
 import StatusBanner from './components/app/StatusBanner.vue';
 import PaymentPendingBanner from './components/app/PaymentPendingBanner.vue';
 import PendingEmailVerificationBanner from './components/app/PendingEmailVerificationBanner.vue';
+import MobileAppBanner from './components/app/MobileAppBanner.vue';
+import { followNotificationClicks } from './helper/pwaHelper';
 import vueActionCable from './helper/actionCable';
 import { useRouter } from 'vue-router';
 import { useStore } from 'dashboard/composables/store';
@@ -29,11 +30,11 @@ export default {
   components: {
     LoadingState,
     NetworkNotification,
-    UpdateBanner,
     StatusBanner,
     PaymentPendingBanner,
     WootSnackbarBox,
     PendingEmailVerificationBanner,
+    MobileAppBanner,
   },
   setup() {
     const router = useRouter();
@@ -53,13 +54,11 @@ export default {
   },
   data() {
     return {
-      latestChatwootVersion: null,
       reconnectService: null,
     };
   },
   computed: {
     ...mapGetters({
-      getAccount: 'accounts/getAccount',
       isRTL: 'accounts/isRTL',
       currentUser: 'getCurrentUser',
       authUIFlags: 'getAuthUIFlags',
@@ -83,6 +82,7 @@ export default {
     this.initializeColorTheme();
     this.listenToThemeChanges();
     this.setLocale(PLATFORM_DEFAULT_LOCALE);
+    followNotificationClicks(this.router);
   },
   unmounted() {
     if (this.reconnectService) {
@@ -107,11 +107,8 @@ export default {
       this.$store.dispatch('setActiveAccount', {
         accountId: this.currentAccountId,
       });
-      const account = this.getAccount(this.currentAccountId);
-      const { latest_chatwoot_version: latestChatwootVersion } = account;
       const { pubsub_token: pubsubToken } = this.currentUser || {};
       this.setLocale(PLATFORM_DEFAULT_LOCALE);
-      this.latestChatwootVersion = latestChatwootVersion;
       vueActionCable.init(this.store, pubsubToken);
       this.reconnectService = new ReconnectService(this.store, this.router);
       window.reconnectService = this.reconnectService;
@@ -135,11 +132,11 @@ export default {
     class="flex flex-col w-full h-screen min-h-0 bg-n-background"
     :dir="isRTL ? 'rtl' : 'ltr'"
   >
-    <UpdateBanner :latest-chatwoot-version="latestChatwootVersion" />
     <StatusBanner />
     <template v-if="currentAccountId">
       <PendingEmailVerificationBanner v-if="hideOnOnboardingView" />
       <PaymentPendingBanner v-if="hideOnOnboardingView" />
+      <MobileAppBanner v-if="hideOnOnboardingView" />
     </template>
     <router-view v-slot="{ Component }">
       <transition name="fade" mode="out-in">

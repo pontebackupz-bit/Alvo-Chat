@@ -1,4 +1,16 @@
 {
+  "CANNED_PANEL": {
+    "TITLE": "Shortcuts",
+    "TABS": { "ALL": "All shortcuts", "FAVORITES": "My favorites" },
+    "FAVORITE": "Add to favorites",
+    "UNFAVORITE": "Remove from favorites",
+    "EDIT": "Edit shortcut",
+    "EMPTY": "No shortcuts found",
+    "NO_FAVORITES": "You have no favorite shortcuts yet. Click the star on a shortcut to keep it here.",
+    "NAVIGATE": "navigate",
+    "SELECT": "select",
+    "CLOSE": "close"
+  },
   "CANNED_MGMT": {
     "HEADER": "Canned Responses",
     "LEARN_MORE": "Learn more about canned responses",

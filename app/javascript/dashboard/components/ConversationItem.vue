@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch, inject } from 'vue';
+import { computed, ref, watch, inject, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
@@ -7,6 +7,8 @@ import ConversationCard from './widgets/conversation/ConversationCard.vue';
 import ConversationCardExpanded from 'dashboard/components-next/Conversation/ConversationCard/ConversationCardExpanded.vue';
 import ContextMenu from 'dashboard/components/ui/ContextMenu.vue';
 import ConversationContextMenu from './widgets/conversation/contextMenu/Index.vue';
+import ScheduleMessageButton from './widgets/conversation/ScheduleMessageButton.vue';
+import { usePinnedConversations } from 'dashboard/composables/usePinnedConversations';
 
 const props = defineProps({
   source: { type: Object, required: true },
@@ -124,6 +126,13 @@ const openContextMenu = e => {
   toggleContextMenu(true);
   contextMenu.value.x = e.pageX || e.clientX;
   contextMenu.value.y = e.pageY || e.clientY;
+  // Opened by the "⋯" button without a pointer position (keyboard): open
+  // next to the button.
+  if (!contextMenu.value.x && !contextMenu.value.y && e.currentTarget) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    contextMenu.value.x = rect.left;
+    contextMenu.value.y = rect.bottom + 4;
+  }
   showContextMenu.value = true;
 };
 
@@ -176,6 +185,25 @@ const onDeleteConversation = () => {
   deleteConversation(props.source.id);
   closeContextMenu();
 };
+
+// "Fixar atendimento" and "Agendar" from the card menu.
+const { isPinned, togglePin } = usePinnedConversations();
+const pinned = computed(() => isPinned(props.source.id));
+
+const onTogglePin = () => {
+  togglePin(props.source.id);
+  closeContextMenu();
+};
+
+const scheduleRequested = ref(false);
+const scheduleModal = ref(null);
+
+const onSchedule = async () => {
+  closeContextMenu();
+  scheduleRequested.value = true;
+  await nextTick();
+  scheduleModal.value?.open();
+};
 </script>
 
 <template>
@@ -208,6 +236,7 @@ const onDeleteConversation = () => {
     :is-active-chat="isActiveChat"
     :show-assignee="showAssignee"
     :show-inbox-name="showInboxName"
+    :is-pinned="pinned"
     @click="onCardClick"
     @contextmenu="openContextMenu"
     @select-conversation="selectConversation"
@@ -229,6 +258,9 @@ const onDeleteConversation = () => {
       :has-unread-messages="source.unread_count > 0"
       :conversation-labels="source.labels"
       :conversation-url="conversationPath"
+      :is-pinned="pinned"
+      @toggle-pin="onTogglePin"
+      @schedule="onSchedule"
       @update-conversation="onUpdateConversation"
       @assign-agent="onAssignAgent"
       @assign-label="onAssignLabel"
@@ -241,4 +273,7 @@ const onDeleteConversation = () => {
       @close="closeContextMenu"
     />
   </ContextMenu>
+  <Teleport v-if="scheduleRequested" to="body">
+    <ScheduleMessageButton ref="scheduleModal" :chat="source" hide-button />
+  </Teleport>
 </template>
